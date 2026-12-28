@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { globSync, readFileSync } from 'node:fs';
+import { existsSync, globSync, readFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
 import { describe, test } from 'node:test';
 import { compileFunction } from 'node:vm';
@@ -65,6 +65,25 @@ async function runExamples(markdown: string): Promise<number> {
   return checks;
 }
 
+const anchors = (markdown: string) =>
+  [...markdown.matchAll(/^#+ (.+)$/gm)].map(([, heading = '']) =>
+    heading
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\s_-]/gu, '')
+      .replaceAll(' ', '-'),
+  );
+
+function brokenLinks(path: string, markdown: string): string[] {
+  const text = markdown.replace(/^```[\s\S]*?^```$/gm, '');
+  return [...text.matchAll(/\]\((?!https?:)([^)#]*)(?:#([^)]+))?\)/g)]
+    .filter(([, file = '', anchor]) => {
+      const target = new URL(file, new URL(path, ROOT));
+      if (!existsSync(target)) return true;
+      return anchor !== undefined && !anchors(file ? readFileSync(target, 'utf8') : markdown).includes(anchor);
+    })
+    .map(([link]) => link);
+}
+
 describe('documentation', () => {
   for (const [name, pages] of Object.entries(PAGES))
     test(`${name} documents every export`, () => {
@@ -78,6 +97,20 @@ describe('documentation', () => {
       const markdown = read(path);
       assert.equal(await runExamples(markdown), markdown.match(/\/\/ → /g)?.length ?? 0);
     });
+
+  for (const path of ['README.md', 'CHANGELOG.md', ...globSync('{docs,examples}/**/*.md', { cwd: ROOT }).sort()])
+    test(`every link in ${path} has a target`, () => assert.deepEqual(brokenLinks(path, read(path)), []));
+
+  test('a missing file and a missing heading are reported', () => {
+    const links = '[a](docs/concepts.md#errors) [b](docs/none.md) [c](docs/concepts.md#none) [d](#here)\n\n## Here\n';
+    assert.deepEqual(brokenLinks('README.md', links), ['](docs/none.md)', '](docs/concepts.md#none)']);
+  });
+
+  test('the documentation index lists every page', () => {
+    const index = read('docs/README.md');
+    const pages = globSync('**/*.md', { cwd: new URL('docs/', ROOT) }).filter((page) => page !== 'README.md');
+    assert.deepEqual(pages.filter((page) => !index.includes(`](./${page})`)), []);
+  });
 
   test('a wrong result, a wrong excerpt and an unknown name are reported', async () => {
     const example = (body: string) => `\`\`\`ts\nimport { isLightSquare, getPieceSVG } from 'problemist';\n${body}\n\`\`\`\n`;

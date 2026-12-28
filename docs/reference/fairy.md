@@ -1,6 +1,6 @@
 # Fairy pieces and boards
 
-`problemist/fairy` handles positions with fairy pieces: Fairy FEN, Popeye's piece names, and board transforms for twins. Its functions also accept ordinary FEN, so one code path can serve both.
+`problemist/fairy` handles positions with fairy pieces: Fairy FEN, Popeye's piece names, and board transforms for twins. Its functions also accept ordinary FEN, so one code path can serve both. See [Fairy positions](../guides/fairy-positions.md) for a step-by-step introduction.
 
 ## Example
 

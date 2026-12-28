@@ -1,6 +1,6 @@
 # Legal moves
 
-`problemist/rules` generates legal moves for orthodox and many fairy pieces, reads and writes SAN and UCI, and applies moves. Move generation is tested against published perft counts.
+`problemist/rules` generates legal moves for orthodox and many fairy pieces, reads and writes SAN and UCI, and applies moves. Move generation is tested against published perft counts. See [Playing moves](../guides/playing-moves.md) for a step-by-step introduction.
 
 ## Example
 

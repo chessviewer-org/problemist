@@ -1,6 +1,6 @@
 # Boards
 
-Functions of the root entry for editing positions and building interactive boards. They return a new board and never change the one they receive. They move pieces freely; for legal moves use [`problemist/rules`](./rules.md).
+Functions of the root entry for editing positions and building interactive boards. They return a new board and never change the one they receive. They move pieces freely; for legal moves use [`problemist/rules`](./rules.md). See [Editing positions](../guides/editing-positions.md) for a step-by-step introduction.
 
 ## Example
 
