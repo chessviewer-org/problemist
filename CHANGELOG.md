@@ -3,6 +3,16 @@
 All notable changes to `problemist` are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [0.2.0](https://github.com/chessviewer-org/problemist/compare/v0.1.1...v0.2.0) (2026-12-28)
+
+### ⚠ BREAKING CHANGES
+
+* ship lighter, faster ES modules and add readPosition (#63)
+
+### Features
+
+* ship lighter, faster ES modules and add readPosition ([#63](https://github.com/chessviewer-org/problemist/issues/63)) ([fb7f22f](https://github.com/chessviewer-org/problemist/commit/fb7f22f1349981cbf6e7ee7ea6174a74557a5f26))
+
 ## [0.1.1](https://github.com/chessviewer-org/problemist/compare/v0.1.0...v0.1.1) (2026-12-25)
 
 * remove copilot instructions ([#58](https://github.com/chessviewer-org/problemist/issues/58)) ([14c5242](https://github.com/chessviewer-org/problemist/commit/14c52422d23b27bac24c9cc9e588b31c9ba2add1))
