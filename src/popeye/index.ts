@@ -12,7 +12,7 @@ export {
   compositionSymbolSVG,
   isCompositionSymbol,
   isTurnSymmetric,
-} from './composition-symbols.ts';
+} from '../fairy/composition-symbols.ts';
 export {
   MAX_COMPOSITION_LENGTH,
   isPopeye,
@@ -39,23 +39,25 @@ export {
 export {
   POPEYE_COLOURS,
   POPEYE_COMMANDS,
-  POPEYE_CONDITIONS,
   POPEYE_CONDITION_TABLE,
   POPEYE_CONDITION_VARIANTS,
   POPEYE_EXTRA_CONDITIONS,
-  POPEYE_GOALS,
-  POPEYE_OPTIONS,
   POPEYE_OPTION_TABLE,
   POPEYE_PROBLEM_END,
   POPEYE_TWINNINGS,
   POPEYE_TWIN_END,
-  POPEYE_TWIN_TEMPLATES,
-  POPEYE_ZERO_TEMPLATE,
   popeyeCondition,
   popeyeLookup,
   popeyeOption,
-  type PopeyeKeyword,
 } from './language.ts';
+export {
+  POPEYE_CONDITIONS,
+  POPEYE_GOALS,
+  POPEYE_OPTIONS,
+  POPEYE_TWIN_TEMPLATES,
+  POPEYE_ZERO_TEMPLATE,
+  type PopeyeKeyword,
+} from './syntax.ts';
 export {
   popeyeLanguage,
   popeyeProblems,

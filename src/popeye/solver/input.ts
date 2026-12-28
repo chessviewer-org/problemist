@@ -1,7 +1,7 @@
 import { parseCellCode } from '../../fairy/board-cells.ts';
 import { parseNamedCell } from '../../fairy/cells.ts';
-import { parseFEN, validateFENDetailed } from '../../fairy/position.ts';
-import { checkedPosition, isOrthodoxBoard } from '../../rules/position.ts';
+import { parseFEN, validateFENDetailed } from '../../position/notation.ts';
+import { checkedPosition, isOrthodoxBoard } from '../../rules/legality.ts';
 import {
   isPopeye,
   parsePopeye,

@@ -3,7 +3,7 @@ import {
   type CompositionSymbolType,
   type FairyColor,
   type FairyRotation
-} from '../fairy/pieces.ts';
+} from './pieces.ts';
 
 /** Geometric diagram symbols, without implied walks.
  * https://www.janko.at/Retros/d.htm#Fairy_FEN

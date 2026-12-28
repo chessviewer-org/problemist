@@ -1,6 +1,5 @@
 import {
   type BoardLineOptions,
-  type DiagramFields,
   LATEX_DIAGRAM_SIZE_PT,
   LATEX_PACKAGE_META,
   type LatexBoardSize,
@@ -11,16 +10,28 @@ import {
   chessboardLines,
   cleanText,
   colorDefinition,
-  diagramLines,
   fail,
-  pieceCounts,
   positionColors,
   resolveBoardSize,
   resolveCaptionStyle,
-  resolveFen,
   resolvePackage,
   skakLines,
 } from './core.ts';
+import {
+  type CaptionOptions,
+  captionLines,
+  hasCustomCaption,
+  numberLabel,
+} from './captions.ts';
+import { diagramCellLines } from './diagram-cell.ts';
+import {
+  BOARD_BOX,
+  BOARD_WIDTH,
+  framedCell,
+  framedLayout,
+  layoutCells,
+} from './layout.ts';
+import { type PreparedPosition, preparePosition } from './prepared.ts';
 
 export const LATEX_DOCUMENT_CLASSES = ['article', 'report', 'book'] as const;
 export const LATEX_PAPER_SIZES = ['a4', 'a5', 'letter'] as const;
@@ -57,41 +68,6 @@ export interface LatexDocumentConfig extends LatexLayoutOptions {
   positions: readonly LatexPosition[];
 }
 
-interface PreparedPosition {
-  position: LatexPosition;
-  fen: string;
-  flipped: boolean;
-  caption: string;
-  author: string;
-  source: string;
-  award: string;
-  stipulation: string;
-  remark: string;
-  dedication: string;
-  version: string;
-  after: string;
-  condition: string;
-  twins: string;
-  captionTop: string;
-  captionLeft: string;
-  captionCenter: string;
-  captionRight: string;
-  solution: string;
-  white: string;
-  black: string;
-  event: string;
-  date: string;
-  captionStyle: LatexCaptionStyle;
-}
-
-interface CaptionOptions {
-  numbering: boolean;
-  pieceCount: boolean;
-}
-
-const BOARD_BOX = '\\cvboard';
-const BOARD_WIDTH = '\\cvboardwidth';
-
 const PAPER_OPTION: Record<LatexPaperSize, string> = {
   a4: 'a4paper',
   a5: 'a5paper',
@@ -100,7 +76,6 @@ const PAPER_OPTION: Record<LatexPaperSize, string> = {
 
 const STANDALONE_BORDER_PT = 6;
 const STANDALONE_WIDTH_MM = 170;
-const COLUMN_GAP_RATIO = 0.02;
 const SCHWA_LOWER = 'ə';
 const SCHWA_UPPER = 'Ə';
 
@@ -135,359 +110,11 @@ function boundedInteger(
   return value;
 }
 
-function preparePosition(
-  position: LatexPosition,
-  defaultFlipped: boolean,
-  defaultStyle: LatexCaptionStyle
-): PreparedPosition {
-  if (!position || typeof position !== 'object') fail('position is missing');
-  return {
-    position,
-    fen: resolveFen(position.fen),
-    flipped: position.flipped ?? defaultFlipped,
-    caption: cleanText(position.caption, 'caption'),
-    author: cleanText(position.author, 'author'),
-    source: cleanText(position.source, 'source'),
-    award: cleanText(position.award, 'award'),
-    stipulation: cleanText(position.stipulation, 'stipulation'),
-    remark: cleanText(position.remark, 'remark'),
-    dedication: cleanText(position.dedication, 'dedication'),
-    version: cleanText(position.version, 'version'),
-    after: cleanText(position.after, 'after'),
-    condition: cleanText(position.condition, 'condition'),
-    twins: cleanText(position.twins, 'twins'),
-    captionTop: cleanText(position.captionTop, 'caption top'),
-    captionLeft: cleanText(position.captionLeft, 'caption left'),
-    captionCenter: cleanText(position.captionCenter, 'caption centre'),
-    captionRight: cleanText(position.captionRight, 'caption right'),
-    solution: cleanText(position.solution, 'solution'),
-    white: cleanText(position.white, 'white player'),
-    black: cleanText(position.black, 'black player'),
-    event: cleanText(position.event, 'event'),
-    date: cleanText(position.date, 'date'),
-    captionStyle: resolveCaptionStyle(position.captionStyle, defaultStyle),
-  };
-}
-
-function numberLabel(index: number): string {
-  return `\\textbf{No.~${index + 1}}`;
-}
-
-function classicLines(
-  item: PreparedPosition,
-  index: number,
-  numbering: boolean,
-  pieceCount: boolean
-): string[] {
-  const headline = [numbering ? numberLabel(index) : '', item.caption]
-    .filter(Boolean)
-    .join('\\quad ');
-  const credits = [item.author, item.source, item.award]
-    .filter(Boolean)
-    .join(' --- ');
-  const { white, black } = pieceCounts(item.fen);
-  const footer = hasCustomFooter(item)
-    ? ''
-    : [
-        item.stipulation ? `\\textbf{${item.stipulation}}` : '',
-        pieceCount ? `(${white}+${black})` : '',
-      ]
-        .filter(Boolean)
-        .join('\\quad ');
-
-  return [
-    headline,
-    credits ? `{\\small ${credits}}` : '',
-    ...lineage(item),
-    item.dedication ? `{\\small\\itshape ${item.dedication}}` : '',
-    item.remark ? `{\\small\\itshape ${item.remark}}` : '',
-    footer,
-    ...problemTerms(item),
-  ].filter(Boolean);
-}
-
-function hasCustomFooter(item: PreparedPosition): boolean {
-  return Boolean(item.captionLeft || item.captionCenter || item.captionRight);
-}
-
-function hasCustomCaption(item: PreparedPosition): boolean {
-  return Boolean(item.captionTop) || hasCustomFooter(item);
-}
-
-function lineage(item: PreparedPosition): string[] {
-  return [item.after, item.version].map((text) =>
-    text ? `{\\small\\itshape ${text}}` : ''
-  );
-}
-
-function problemTerms(item: PreparedPosition): string[] {
-  return [item.condition, item.twins].map((text) =>
-    text ? `{\\small ${text}}` : ''
-  );
-}
-
-function joined(parts: string[], separator: string): string {
-  return parts.filter(Boolean).join(separator);
-}
-
-function countLabel(fen: string): string {
-  const { white, black } = pieceCounts(fen);
-  return `(${white}+${black})`;
-}
-
-function sideToMove(fen: string): string {
-  return fen.split(' ')[1] === 'b' ? 'Black to move' : 'White to move';
-}
-
-function headline(item: PreparedPosition, index: number, numbering: boolean) {
-  return joined(
-    [numbering ? numberLabel(index) : '', item.caption],
-    '\\quad '
-  );
-}
-
-interface CaptionParts {
-  above: string[];
-  left: string;
-  right: string;
-  center: string;
-  terms: string[];
-}
-
-function captionParts(
-  item: PreparedPosition,
-  index: number,
-  options: CaptionOptions
-): CaptionParts {
-  const number = options.numbering ? numberLabel(index) : '';
-  const count = options.pieceCount ? countLabel(item.fen) : '';
-  const stipulation = item.stipulation ? `\\textbf{${item.stipulation}}` : '';
-  const credits = [
-    item.author ? `\\textbf{${item.author}}` : '',
-    ...lineage(item),
-    item.source ? `{\\small\\itshape ${item.source}}` : '',
-    item.award ? `{\\small ${item.award}}` : '',
-    item.dedication ? `{\\small\\itshape ${item.dedication}}` : '',
-    item.remark ? `{\\small\\itshape ${item.remark}}` : '',
-  ];
-  const terms = problemTerms(item);
-  const blank = { above: [], left: '', right: '', center: '', terms: [] };
-
-  switch (item.captionStyle) {
-    case 'problem':
-      return {
-        ...blank,
-        above: [headline(item, index, options.numbering), ...credits],
-        left: stipulation,
-        right: count,
-        terms,
-      };
-    case 'study':
-      return {
-        ...blank,
-        above: [headline(item, index, options.numbering), ...credits],
-        center: joined([stipulation, count], '\\quad '),
-        terms,
-      };
-    case 'game':
-      return {
-        ...blank,
-        above: [
-          number,
-          item.white || item.black
-            ? `\\textbf{${joined([item.white, item.black], ' -- ')}}`
-            : '',
-          joined([item.event, item.date], ', ')
-            ? `{\\small\\itshape ${joined([item.event, item.date], ', ')}}`
-            : '',
-          item.remark ? `{\\small\\itshape ${item.remark}}` : '',
-        ],
-        left: item.caption ? `{\\small ${item.caption}}` : '',
-        right: `{\\small ${sideToMove(item.fen)}}`,
-      };
-    default:
-      return {
-        ...blank,
-        above: [number],
-        center: joined([stipulation, count], '\\quad '),
-        terms,
-      };
-  }
-}
-
-
-interface FramedCell {
-  above: string;
-  board: string[];
-  below: string;
-}
-
-function captionRow(left: string, center: string, right: string): string {
-  if (!left && !right) return center;
-  if (!center) return `\\makebox[${BOARD_WIDTH}]{${left}\\hfill ${right}}`;
-  return `\\makebox[${BOARD_WIDTH}]{\\rlap{${left}}\\hfill ${center}\\hfill\\llap{${right}}}`;
-}
-
-function customTop(item: PreparedPosition): string {
-  return item.captionTop ? `{\\small ${item.captionTop}}` : '';
-}
-
-function framedCell(
-  item: PreparedPosition,
-  index: number,
-  board: string[],
-  options: CaptionOptions
-): FramedCell {
-  if (item.captionStyle === 'classic') {
-    return {
-      above: customTop(item),
-      board,
-      below: [
-        captionRow(item.captionLeft, item.captionCenter, item.captionRight),
-        ...classicLines(item, index, options.numbering, options.pieceCount),
-      ]
-        .filter(Boolean)
-        .join('\\par '),
-    };
-  }
-  const parts = captionParts(item, index, options);
-  return {
-    above: [...parts.above, customTop(item)].filter(Boolean).join('\\par '),
-    board,
-    below: [
-      captionRow(
-        item.captionLeft || parts.left,
-        item.captionCenter || parts.center,
-        item.captionRight || parts.right
-      ),
-      ...parts.terms,
-    ]
-      .filter(Boolean)
-      .join('\\par '),
-  };
-}
-
-function framedLayout(cells: FramedCell[], columns: number): string[] {
-  const [first] = cells;
-  if (!first) return [];
-  const width = columns === 1 ? '\\linewidth' : columnWidth(columns);
-  const spec = `@{\\extracolsep{\\fill}}*{${columns}}{>{\\centering\\arraybackslash}b{${width}}@{}}`;
-  const lines = [
-    `\\begin{lrbox}{${BOARD_BOX}}`,
-    ...first.board,
-    '\\end{lrbox}',
-    `\\setlength{${BOARD_WIDTH}}{\\wd${BOARD_BOX}}`,
-  ];
-
-  for (let start = 0; start < cells.length; start += columns) {
-    const row = cells.slice(start, start + columns);
-    const padding = Array<string>(columns - row.length).fill('');
-    const above = [...row.map((cell) => cell.above), ...padding];
-    const below = [...row.map((cell) => cell.below), ...padding];
-
-    lines.push('\\noindent', `\\begin{tabular*}{\\linewidth}{${spec}}`);
-    if (above.some(Boolean)) lines.push(`${above.join(' & ')} \\\\[2pt]`);
-    for (let column = 0; column < columns; column++) {
-      lines.push(...(row[column]?.board ?? []));
-      lines.push(column < columns - 1 ? '&' : '\\\\[2pt]');
-    }
-    if (below.some(Boolean)) lines.push(`${below.join(' & ')} \\\\`);
-    lines.push('\\end{tabular*}', '\\par\\bigskip');
-  }
-  return lines;
-}
-
-const NO_DIAGRAM_FIELDS: DiagramFields = {
-  author: '',
-  source: '',
-  award: '',
-  stipulation: '',
-  remark: '',
-  dedication: '',
-  version: '',
-  after: '',
-  condition: '',
-  twins: '',
-};
-
-function diagramFields(item: PreparedPosition): DiagramFields {
-  switch (item.captionStyle) {
-    case 'game':
-      return {
-        ...NO_DIAGRAM_FIELDS,
-        source: joined(
-          [joined([item.white, item.black], ' -- '), item.event, item.date],
-          ', '
-        ),
-        remark: joined([item.caption, item.remark], ' --- '),
-      };
-    case 'plain':
-      return {
-        ...NO_DIAGRAM_FIELDS,
-        stipulation: item.stipulation,
-        condition: item.condition,
-        twins: item.twins,
-      };
-    default:
-      return {
-        author: item.author,
-        source: item.source,
-        award: item.award,
-        stipulation: item.stipulation,
-        remark: item.remark,
-        dedication: item.dedication,
-        version: item.version,
-        after: item.after,
-        condition: item.condition,
-        twins: item.twins,
-      };
-  }
-}
-
-function diagramCellLines(item: PreparedPosition): string[] {
-  const fields = diagramFields(item);
-  let lines = diagramLines(item.fen, {
-    ...fields,
-    stipulation: item.captionLeft || fields.stipulation,
-  });
-  if (item.captionRight) {
-    lines = [
-      '\\begingroup',
-      `\\expandafter\\def\\csname do@put@count\\endcsname{\\ \\ ${item.captionRight}}`,
-      ...lines,
-      '\\endgroup',
-    ];
-  }
-  if (item.captionTop) {
-    lines = [
-      `\\vbox{{\\small ${item.captionTop}\\par}\\smallskip`,
-      ...lines,
-      '}',
-    ];
-  }
-  if (item.captionCenter) lines.push(`\\par{\\small ${item.captionCenter}}`);
-  return lines;
-}
-
-function captionLines(
-  item: PreparedPosition,
-  index: number,
-  numbering: boolean,
-  pieceCount: boolean
-): string[] {
-  const lines = classicLines(item, index, numbering, pieceCount);
-  if (!lines.length) return lines;
-  return [
-    '\\par\\smallskip',
-    ...lines.map((line, i) => (i < lines.length - 1 ? `${line}\\\\` : line)),
-  ];
-}
-
 function cellLines(
   latexPackage: LatexPackage,
   item: PreparedPosition,
   index: number,
-  options: BoardLineOptions & { numbering: boolean; pieceCount: boolean }
+  options: BoardLineOptions & CaptionOptions
 ): string[] {
   const boardOptions: BoardLineOptions = { ...options, flipped: item.flipped };
 
@@ -504,33 +131,6 @@ function cellLines(
     ...board,
     ...captionLines(item, index, options.numbering, options.pieceCount),
   ];
-}
-
-function columnWidth(columns: number): string {
-  const width = (1 - COLUMN_GAP_RATIO * (columns - 1)) / columns;
-  return `${width.toFixed(3)}\\linewidth`;
-}
-
-function layoutCells(cells: string[][], columns: number): string[] {
-  if (columns === 1) {
-    return cells.flatMap((cell) => [
-      '\\begin{center}',
-      ...cell,
-      '\\end{center}',
-    ]);
-  }
-
-  const width = columnWidth(columns);
-  const lines: string[] = [];
-  cells.forEach((cell, index) => {
-    const column = index % columns;
-    const last = column === columns - 1 || index === cells.length - 1;
-    if (column === 0) lines.push('\\noindent');
-    lines.push(`\\begin{minipage}[t]{${width}}\\centering`, ...cell);
-    lines.push(last ? '\\end{minipage}' : '\\end{minipage}\\hfill');
-    if (last) lines.push('\\par\\bigskip');
-  });
-  return lines;
 }
 
 function solutionLines(items: PreparedPosition[], enabled: boolean): string[] {

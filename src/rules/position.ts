@@ -1,14 +1,13 @@
 import { boardToFEN } from '../fairy/board-cells.ts';
-import { parseFEN, positionContext } from '../fairy/position.ts';
+import { parseFEN, positionContext } from '../position/notation.ts';
 import type { BoardAnimation } from './motion.ts';
 import type { ChessBoard } from '../core/types.ts';
 
 import { orthodoxMoveAnimation } from './animation.ts';
-import { positionProblem } from './legality.ts';
 import {
   destinations,
   inCheck,
-  legalMoves,
+  legalMovesWhere,
   play,
   type Position,
   positionFenFields,
@@ -16,22 +15,6 @@ import {
   sanMove
 } from './moves.ts';
 import { hasMoveRules } from './pieces.ts';
-
-const ORTHODOX = /^[KQRBNPkqrbnp]?$/;
-
-export const isOrthodoxBoard = (board: ChessBoard) =>
-  board.every((rank) => rank.every((cell) => ORTHODOX.test(cell)));
-
-export function checkedPosition(
-  board: ChessBoard,
-  fen: string,
-  hypothetical = false
-): Position {
-  const position = positionFromFen(board, fen);
-  const problem = positionProblem(position, hypothetical);
-  if (problem) throw new Error(`Not a legal position. ${problem}`);
-  return position;
-}
 
 export function positionFen(position: Position): string {
   return `${boardToFEN(position.board)} ${positionFenFields(position)}`;
@@ -73,7 +56,8 @@ export function boardMove(
   if (!rulesApply(fen) || !hasMoveRules(board[from[0]]![from[1]]!))
     return 'free';
   const position = livePosition(board, fen);
-  const options = legalMoves(position).filter(
+  const options = legalMovesWhere(
+    position,
     (move) =>
       move.from[0] === from[0] &&
       move.from[1] === from[1] &&

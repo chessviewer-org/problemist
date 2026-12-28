@@ -2,9 +2,19 @@ import { parseNamedCell } from '../fairy/cells.ts';
 
 export type Color = 'w' | 'b';
 
+export interface Approach {
+  step: number;
+  clear: number;
+  hurdle: boolean;
+}
+
+type Approaches = ReadonlyArray<Approach | undefined>;
+
 export interface Piece {
   color: Color | 'n';
   walk: string;
+  spec: Spec | null;
+  approaches: Approaches;
 }
 
 type Vector = readonly [number, number];
@@ -48,7 +58,7 @@ const BISHOP = rider(1, 1);
 const QUEEN = joined(ROOK, BISHOP);
 const KNIGHT = leaper(1, 2);
 
-export const SPECS: Record<string, Spec> = {
+const SPECS: Record<string, Spec> = {
   K: joined(leaper(1, 0), leaper(1, 1)),
   Q: QUEEN,
   R: ROOK,
@@ -82,28 +92,71 @@ export const SPECS: Record<string, Spec> = {
   G: { leap: [], ride: [], hop: QUEEN.ride }
 };
 
+const offsetIndex = (rows: number, cols: number) =>
+  (rows + 7) * 15 + cols + 7;
+
+function approachTable({ leap, ride, hop }: Spec): Approaches {
+  const table = Array<Approach | undefined>(15 * 15).fill(undefined);
+  const along = (vectors: Vector[], hurdle: boolean) => {
+    for (const [dr, dc] of vectors)
+      for (
+        let count = hurdle ? 2 : 1;
+        Math.max(Math.abs(dr), Math.abs(dc)) * count < 8;
+        count++
+      )
+        table[offsetIndex(dr * count, dc * count)] = {
+          step: dr * 8 + dc,
+          clear: count - (hurdle ? 2 : 1),
+          hurdle
+        };
+  };
+  along(hop, true);
+  along(ride, false);
+  for (const [dr, dc] of leap)
+    table[offsetIndex(dr, dc)] = { step: dr * 8 + dc, clear: 0, hurdle: false };
+  return table;
+}
+
+const NO_APPROACHES: Approaches = [];
+const approachTables = new Map<string, Approaches>();
+
+function approachesOf(walk: string, spec: Spec | null): Approaches {
+  if (!spec) return NO_APPROACHES;
+  let table = approachTables.get(walk);
+  if (!table) {
+    table = approachTable(spec);
+    approachTables.set(walk, table);
+  }
+  return table;
+}
+
+const MAX_CACHED_PIECES = 1024;
 const pieces = new Map<string, Piece | null>();
+
+function describePiece(cell: string): Piece | null {
+  const named = parseNamedCell(cell);
+  const plain = named ? null : /^(n?)([KQRBNPkqrbnp])$/.exec(cell);
+  if (!named && !plain) return null;
+  const letter = plain?.[2] ?? '';
+  const upper = letter.toUpperCase();
+  const walk = named?.walk ?? (upper === 'N' ? 'S' : upper);
+  const color =
+    named?.color ?? (plain?.[1] ? 'n' : letter === upper ? 'w' : 'b');
+  const spec = SPECS[walk] ?? null;
+  return { color, walk, spec, approaches: approachesOf(walk, spec) };
+}
 
 export function pieceOf(cell: string): Piece | null {
   if (!cell) return null;
   const known = pieces.get(cell);
   if (known !== undefined) return known;
-  const named = parseNamedCell(cell);
-  const plain = /^(n?)([KQRBNPkqrbnp])$/.exec(cell);
-  const letter = plain?.[2]?.toUpperCase();
-  const piece: Piece | null = named
-    ? { color: named.color, walk: named.walk }
-    : plain && letter
-      ? {
-          color: plain[1] ? 'n' : plain[2] === letter ? 'w' : 'b',
-          walk: letter === 'N' ? 'S' : letter
-        }
-      : null;
+  if (pieces.size >= MAX_CACHED_PIECES) pieces.clear();
+  const piece = describePiece(cell);
   pieces.set(cell, piece);
   return piece;
 }
 
 export const hasMoveRules = (cell: string) => {
   const piece = pieceOf(cell);
-  return !!piece && (piece.walk === 'P' || piece.walk in SPECS);
+  return !!piece && (piece.walk === 'P' || !!piece.spec);
 };

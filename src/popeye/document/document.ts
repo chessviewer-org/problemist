@@ -1,10 +1,11 @@
 import {
-  POPEYE_COMMANDS,
+  POPEYE_COMMAND_WORDS,
   POPEYE_PROBLEM_END,
   POPEYE_TWIN_END,
   popeyeLookup
 } from '../language.ts';
 import { type PopeyeLanguage, popeyeLanguage } from '../translation/index.ts';
+import { hasPrefix } from '../../core/prefix.ts';
 import type { ChessBoard } from '../../core/types.ts';
 
 export interface PopeyeCommand {
@@ -23,14 +24,9 @@ export interface PopeyeDocument {
 export const MAX_COMPOSITION_LENGTH = 32768;
 export const DEFAULT_FEN_METADATA = 'w - - 0 1';
 
-const INITIAL_COMMANDS = POPEYE_COMMANDS.filter((command) => command !== '\n');
-
 export function popeyeCommand(token: string): string | null {
-  const lower = token.toLowerCase();
-  const resolved = INITIAL_COMMANDS.some((command) =>
-    command.toLowerCase().startsWith(lower)
-  )
-    ? popeyeLookup(INITIAL_COMMANDS, token)
+  const resolved = hasPrefix(POPEYE_COMMAND_WORDS, token)
+    ? popeyeLookup(POPEYE_COMMAND_WORDS, token)
     : (popeyeLookup(POPEYE_PROBLEM_END, token) ??
       popeyeLookup(POPEYE_TWIN_END, token));
   return resolved?.toLowerCase() ?? null;

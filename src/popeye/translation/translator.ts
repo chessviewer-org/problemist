@@ -1,11 +1,8 @@
-import {
-  POPEYE_CONDITION_VARIANTS,
-  popeyeLookup
-} from '../language.ts';
+import { hasPrefix, uniquePrefixIndex, wordIndex } from '../../core/prefix.ts';
+import { POPEYE_CONDITION_VARIANTS } from '../variants.ts';
 
 import {
   COMMAND_GROUPS,
-  commandTable,
   ENGLISH,
   type PopeyeLanguage,
   type PopeyeLanguageTables,
@@ -30,7 +27,7 @@ export interface CommandWord {
 
 const SQUARES = /^(?:[a-h][1-8])*$/i;
 
-export class Translator {
+class Translator {
   private readonly from: PopeyeLanguageTables;
   private readonly to: PopeyeLanguageTables;
   private readonly targetWalks: Readonly<Record<string, string>>;
@@ -50,31 +47,24 @@ export class Translator {
     return this.to.begin;
   }
 
-  private index(table: readonly string[], token: string): number {
-    const match = popeyeLookup(table, token);
-    return match === null ? -1 : table.indexOf(match);
-  }
-
   word(table: WordTable, token: string): Translated | null {
-    const index = this.index(this.from[table], token);
+    const index = uniquePrefixIndex(this.from[table], token);
     return index < 0
       ? null
       : { english: ENGLISH[table][index]!, target: this.to[table][index]! };
   }
 
   command(token: string, exact: boolean): CommandWord | null {
-    const lower = token.toLowerCase();
     for (const group of COMMAND_GROUPS) {
-      const native = commandTable(this.from, group);
-      if (!native.some((entry) => entry.toLowerCase().startsWith(lower)))
-        continue;
+      const native = this.from[group];
+      if (!hasPrefix(native, token)) continue;
       const index = exact
-        ? native.findIndex((entry) => entry.toLowerCase() === lower)
-        : this.index(native, token);
+        ? wordIndex(native, token)
+        : uniquePrefixIndex(native, token);
       if (index < 0) return null;
       return {
-        keyword: commandTable(ENGLISH, group)[index]!.toLowerCase(),
-        word: commandTable(this.to, group)[index]!
+        keyword: ENGLISH[group][index]!.toLowerCase(),
+        word: this.to[group][index]!
       };
     }
     return null;
@@ -99,10 +89,7 @@ export class Translator {
   }
 
   condition(token: string): Translated | null {
-    const lower = token.toLowerCase();
-    return this.from.conditions.some((entry) =>
-      entry.toLowerCase().startsWith(lower)
-    )
+    return hasPrefix(this.from.conditions, token)
       ? this.word('conditions', token)
       : this.word('extraConditions', token);
   }
@@ -110,7 +97,7 @@ export class Translator {
   variant(token: string, kinds: readonly VariantKind[]): string | null {
     const found = new Map<string, string>();
     for (const kind of kinds) {
-      const index = this.index(this.from.variants[kind] ?? [], token);
+      const index = uniquePrefixIndex(this.from.variants[kind] ?? [], token);
       if (index >= 0)
         found.set(
           POPEYE_CONDITION_VARIANTS[kind][index]!,
@@ -119,4 +106,21 @@ export class Translator {
     }
     return found.size === 1 ? [...found.values()][0]! : null;
   }
+}
+
+export type { Translator };
+
+const translators = new Map<string, Translator>();
+
+export function translatorFor(
+  from: PopeyeLanguage,
+  to: PopeyeLanguage
+): Translator {
+  const key = `${from}-${to}`;
+  let translator = translators.get(key);
+  if (!translator) {
+    translator = new Translator(from, to);
+    translators.set(key, translator);
+  }
+  return translator;
 }

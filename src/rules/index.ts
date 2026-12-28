@@ -12,13 +12,12 @@ export {
 export type { Color } from './pieces.ts';
 export {
   boardMove,
-  checkedPosition,
   flipTurn,
-  isOrthodoxBoard,
   moveDestinations,
   mustAnswerCheck,
   positionFen,
 } from './position.ts';
+export { checkedPosition, isOrthodoxBoard } from './legality.ts';
 export { orthodoxMoveAnimation } from './animation.ts';
 export {
   directMoveAnimation,

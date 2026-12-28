@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { parseFEN } from '../../src/fairy/position.ts';
-import { positionProblem } from '../../src/rules/legality.ts';
+import { parseFEN } from '../../src/position/notation.ts';
+import { checkedPosition, isOrthodoxBoard, positionProblem } from '../../src/rules/legality.ts';
 import {
   legalMoves,
   parseUciMove,
@@ -13,9 +13,7 @@ import {
 } from '../../src/rules/moves.ts';
 import {
   boardMove,
-  checkedPosition,
   flipTurn,
-  isOrthodoxBoard,
   moveDestinations,
   mustAnswerCheck,
   positionFen,

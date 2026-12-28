@@ -1,4 +1,11 @@
-import { inCheck, kingSquare, type Position } from './moves.ts';
+import type { ChessBoard } from '../core/types.ts';
+
+import {
+  inCheck,
+  kingSquare,
+  type Position,
+  positionFromFen
+} from './moves.ts';
 
 const START_RANKS = [
   'rnbqkbnr',
@@ -56,4 +63,20 @@ export function positionProblem(
   )
     return 'This is the starting position, so White must be to move.';
   return null;
+}
+
+const ORTHODOX = /^[KQRBNPkqrbnp]?$/;
+
+export const isOrthodoxBoard = (board: ChessBoard) =>
+  board.every((rank) => rank.every((cell) => ORTHODOX.test(cell)));
+
+export function checkedPosition(
+  board: ChessBoard,
+  fen: string,
+  hypothetical = false
+): Position {
+  const position = positionFromFen(board, fen);
+  const problem = positionProblem(position, hypothetical);
+  if (problem) throw new Error(`Not a legal position. ${problem}`);
+  return position;
 }

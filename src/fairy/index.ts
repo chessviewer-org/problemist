@@ -10,10 +10,10 @@ export {
   symbolCell,
   type CellCode,
 } from './board-cells.ts';
-export { FAIRY_ATTRIBUTES, FAIRY_FAMILIES, FAIRY_WALKS } from './catalogue.ts';
+export { FAIRY_ATTRIBUTES, FAIRY_WALKS } from './catalogue.ts';
+export { FAIRY_FAMILIES } from './families.ts';
+export { fairyDiscSVG, fairyLetterSVG } from './glyphs.ts';
 export {
-  fairyDiscSVG,
-  fairyLetterSVG,
   namedCell,
   parseNamedCell,
   type NamedCell,
@@ -42,7 +42,7 @@ export {
   validateFEN,
   validateFENDetailed,
   type PositionContext,
-} from './position.ts';
+} from '../position/notation.ts';
 export {
   canShift,
   mirrorBoard,

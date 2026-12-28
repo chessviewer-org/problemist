@@ -185,3 +185,9 @@ test('normalizeFEN: completes a placement-only string', () => {
   assert.equal(normalizeFEN(START_POS), `${START_POS} w - - 0 1`);
   assert.equal(normalizeFEN(START_FEN), START_FEN);
 });
+
+test('describeBoardPosition names the same squares from either side', () => {
+  const board = parseFEN('4k3/8/8/8/8/8/P7/4K3 w - - 0 1');
+  assert.equal(describeBoardPosition(board), 'White: white pawn a2, white king e1. Black: black king e8');
+  assert.equal(describeBoardPosition(board, true), 'White: white king e1, white pawn a2. Black: black king e8');
+});

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import { STARTING_FEN } from '../../src/core/constants.ts';
-import { validateFEN } from '../../src/fairy/position.ts';
+import { validateFEN } from '../../src/position/notation.ts';
 import { buildAnalysisInput } from '../../src/popeye/solver/input.ts';
 import { analysisProblemError, decodePreviewMove, solutionLines } from '../../src/popeye/solver/output.ts';
 import { DEFAULT_ANALYSIS_SETTINGS } from '../../src/popeye/solver/settings.ts';

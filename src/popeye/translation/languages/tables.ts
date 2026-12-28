@@ -16,7 +16,7 @@ export interface PopeyeLanguageTables {
 }
 
 export const words = (text: string): readonly string[] =>
-  text.trim().split(/\s+/);
+  Object.freeze(text.trim().split(/\s+/));
 
 export const pairs = (text: string): Readonly<Record<string, string>> =>
   Object.fromEntries(words(text).map((pair) => pair.split(':')));

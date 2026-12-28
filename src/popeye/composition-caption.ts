@@ -1,6 +1,6 @@
 import { positionPieceCounts } from '../fairy/board-cells.ts';
 import { parseNamedCell } from '../fairy/cells.ts';
-import { parseFEN } from '../fairy/position.ts';
+import { parseFEN } from '../position/notation.ts';
 import type { BoardCell } from '../core/types.ts';
 
 import { isPopeye, parsePopeye } from './document/index.ts';

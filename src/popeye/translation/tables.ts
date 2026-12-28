@@ -2,7 +2,7 @@ import { FAIRY_ATTRIBUTES, FAIRY_WALKS } from '../../fairy/catalogue.ts';
 import {
   POPEYE_BEGIN,
   POPEYE_COLOURS,
-  POPEYE_COMMANDS,
+  POPEYE_COMMAND_WORDS,
   POPEYE_CONDITION_TABLE,
   POPEYE_CONDITION_VARIANTS,
   POPEYE_EXTRA_CONDITIONS,
@@ -26,7 +26,7 @@ export const ENGLISH: PopeyeLanguageTables = {
   begin: POPEYE_BEGIN[0],
   problemEnd: POPEYE_PROBLEM_END,
   twinEnd: POPEYE_TWIN_END,
-  commands: POPEYE_COMMANDS,
+  commands: POPEYE_COMMAND_WORDS,
   colours: POPEYE_COLOURS,
   attributes: FAIRY_ATTRIBUTES,
   conditions: POPEYE_CONDITION_TABLE,
@@ -51,11 +51,6 @@ export const COMMAND_GROUPS: readonly CommandGroup[] = [
   'problemEnd',
   'twinEnd'
 ];
-
-export const commandTable = (
-  tables: PopeyeLanguageTables,
-  group: CommandGroup
-): string[] => tables[group].filter((entry) => entry !== '\n');
 
 const isAbbreviation = (token: string, keyword: string) =>
   token.length >= 3 && keyword.toLowerCase().startsWith(token.toLowerCase());

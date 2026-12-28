@@ -1,8 +1,7 @@
-// Types
-export type PieceSymbol =
-  | 'P' | 'N' | 'B' | 'R' | 'Q' | 'K'
-  | 'p' | 'n' | 'b' | 'r' | 'q' | 'k'
-  | '';
+import { indicesToSquare } from '../core/coordinates.ts';
+import type { PieceSymbol } from '../core/types.ts';
+
+export type { PieceSymbol };
 
 export type BoardMatrix = PieceSymbol[][];
 
@@ -235,17 +234,14 @@ export function pieceToName(piece: string): string {
 export function describeBoardPosition(board: BoardMatrix, flipped = false): string {
   const white: string[] = [];
   const black: string[] = [];
-  const files = 'abcdefgh';
-  for (let r = 0; r < 8; r++) {
-    for (let c = 0; c < 8; c++) {
-      const piece = board[r]?.[c];
+  for (let displayRow = 0; displayRow < 8; displayRow++) {
+    for (let displayCol = 0; displayCol < 8; displayCol++) {
+      const row = flipped ? 7 - displayRow : displayRow;
+      const col = flipped ? 7 - displayCol : displayCol;
+      const piece = board[row]?.[col];
       if (!piece) continue;
-      const displayRow = flipped ? r : 7 - r;
-      const displayCol = flipped ? 7 - c : c;
-      const square = `${files[displayCol] ?? c}${displayRow + 1}`;
-      const name = pieceToName(piece);
-      if (piece === piece.toUpperCase()) white.push(`${name} ${square}`);
-      else black.push(`${name} ${square}`);
+      const side = piece === piece.toUpperCase() ? white : black;
+      side.push(`${pieceToName(piece)} ${indicesToSquare(row, col)}`);
     }
   }
   if (white.length === 0 && black.length === 0) return 'Empty board';

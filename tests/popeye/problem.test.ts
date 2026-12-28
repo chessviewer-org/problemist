@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { parseFEN, positionContext, validateFEN } from '../../src/fairy/position.ts';
+import { parseFEN, positionContext, validateFEN } from '../../src/position/notation.ts';
 import { type ProblemFields, applyProblem, isProblemDirty, problemStatus, readProblem } from '../../src/popeye/problem.ts';
 import { type Move } from '../../src/rules/chess-position.ts';
 

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { parseFEN } from '../../src/fairy/position.ts';
+import { parseFEN } from '../../src/position/notation.ts';
 import {
   legalMoves,
   play,

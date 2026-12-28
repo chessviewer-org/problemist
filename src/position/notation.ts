@@ -9,7 +9,7 @@ import {
 import {
   isCompositionSymbol,
   isTurnSymmetric
-} from '../popeye/composition-symbols.ts';
+} from '../fairy/composition-symbols.ts';
 import {
   DEFAULT_FEN_METADATA,
   isPopeye,
@@ -21,8 +21,8 @@ import {
 import type { BoardCell, ChessBoard } from '../core/types.ts';
 import { memoizeString } from '../core/memoize.ts';
 
-import { baseCells, boardToFEN } from './board-cells.ts';
-import { parseNamedCell } from './cells.ts';
+import { baseCells, boardToFEN } from '../fairy/board-cells.ts';
+import { parseNamedCell } from '../fairy/cells.ts';
 
 // FFEN adds at most three prefix characters to each of the 64 pieces.
 // The orthodox FEN limit remains owned by the orthodox FEN module.

@@ -1,14 +1,14 @@
 import { STARTING_FEN } from '../core/constants.ts';
 
-import { parseFEN } from '../fairy/position.ts';
+import { parseFEN } from '../position/notation.ts';
 import {
-  legalMoves,
+  legalMovesWhere,
   play,
   type Position,
   sanMove,
   squareName
 } from '../rules/moves.ts';
-import { checkedPosition, isOrthodoxBoard } from '../rules/position.ts';
+import { checkedPosition, isOrthodoxBoard } from '../rules/legality.ts';
 
 export interface PgnNode {
   position: Position;
@@ -52,14 +52,13 @@ function advance(parent: PgnNode, token: string): PgnNode {
     .replaceAll('0', 'O')
     .replace(/[!?]+$/, '')
     .replace(/\+\+$/, '+');
-  const moves = legalMoves(parent.position);
   const target = /[a-h][1-8](?=(?:=[QRBN])?[+#]?$)/.exec(normalized)?.[0];
+  const moves = legalMovesWhere(parent.position, (move) =>
+    target
+      ? squareName(...move.to) === target
+      : move.kind === 'castleShort' || move.kind === 'castleLong'
+  );
   const candidates = moves
-    .filter((move) =>
-      target
-        ? squareName(...move.to) === target
-        : move.kind === 'castleShort' || move.kind === 'castleLong'
-    )
     .map((move) => ({ move, san: sanMove(parent.position, move, moves) }))
     .filter(
       ({ san }) => san.replace(/[+#]$/, '') === normalized.replace(/[+#]$/, '')

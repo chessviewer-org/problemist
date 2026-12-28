@@ -1,6 +1,6 @@
 import { type Command, commandValue } from './grammar.ts';
 import { type PopeyeLanguage, popeyeLanguage, TABLES } from './tables.ts';
-import { type CommandWord, Translator } from './translator.ts';
+import { type CommandWord, type Translator, translatorFor } from './translator.ts';
 
 export { type PopeyeLanguage, popeyeLanguage };
 
@@ -59,14 +59,14 @@ export function translatePopeye(
 ): string {
   const from = popeyeLanguage(source);
   if (!from || from === to) return source;
-  const translator = new Translator(from, to);
+  const translator = translatorFor(from, to);
   return write(readCommands(source, translator), translator);
 }
 
 export function popeyeProblems(source: string): string[] {
   const language = popeyeLanguage(source);
   if (!language) return [];
-  const t = new Translator(language, language);
+  const t = translatorFor(language, language);
   const end = t.command(TABLES[language].problemEnd[0]!, true)!;
   const problems: Command[][] = [];
   let current: Command[] = [];

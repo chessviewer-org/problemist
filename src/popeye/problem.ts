@@ -3,7 +3,7 @@ import {
   positionContext,
   serializePosition,
   validateFEN
-} from '../fairy/position.ts';
+} from '../position/notation.ts';
 import { popeyeStipulation } from './document/index.ts';
 import {
   CONDITION_GRAMMAR,

@@ -1,0 +1,169 @@
+import {
+  POPEYE_CONDITION_TABLE,
+  POPEYE_EXTRA_CONDITIONS,
+  POPEYE_OPTION_TABLE
+} from './tables.ts';
+
+const CIRCE =
+  'Combine variants: RexInclusive, Mirror, Clone, Parrain, Diametral, Strict, Assassin…';
+const REX_INCLUSIVE = 'Optional: RexInclusive';
+const REX_EXCLUSIVE = 'Optional: RexExclusive';
+const SQUARES = 'Squares, e.g. d4e5';
+const WALKS = 'Piece walks, e.g. Q R B S';
+const MUMMER = 'Optional: Exact or Ultra';
+
+const POPEYE_CONDITION_SYNTAX: Partial<Record<string, string>> = {
+  Circe: CIRCE,
+  AntiCirce: CIRCE,
+  MarsCirce: CIRCE,
+  AntiMarsCirce: CIRCE,
+  ImmunChess: CIRCE,
+  PhantomChess: CIRCE,
+  GenevaChess: CIRCE,
+  ChameleonCirce: 'Optional walk sequence, e.g. S B R Q S',
+  ChameleonChess: 'Optional walk sequence, e.g. S B R Q S',
+  ChameleonSequence: 'Walk sequence, e.g. S B R Q S',
+  AprilChess: WALKS,
+  Madrasi: REX_INCLUSIVE,
+  PowerTransfer: REX_INCLUSIVE,
+  Bolero: REX_INCLUSIVE,
+  BoleroInverse: REX_INCLUSIVE,
+  Isardam: 'Optional: TypeB, then RexInclusive',
+  MessignyChess: REX_EXCLUSIVE,
+  Woozles: REX_EXCLUSIVE,
+  BiWoozles: REX_EXCLUSIVE,
+  Heffalumps: REX_EXCLUSIVE,
+  BiHeffalumps: REX_EXCLUSIVE,
+  ProteanChess: REX_EXCLUSIVE,
+  FrankfurtChess: REX_EXCLUSIVE,
+  PADChess: 'Optional: Strict, RexExclusive or RexInclusive',
+  Imitator: SQUARES,
+  Hole: SQUARES,
+  Wormholes: SQUARES,
+  MagicSquares: `${SQUARES}, then optional Type1 or Type2`,
+  WhitePromSquares: SQUARES,
+  BlackPromSquares: SQUARES,
+  WhiteForcedSquare: SQUARES,
+  BlackForcedSquare: SQUARES,
+  WhiteConsequentForcedSquare: SQUARES,
+  BlackConsequentForcedSquare: SQUARES,
+  WhiteRoyalSquare: 'One square, e.g. e4',
+  BlackRoyalSquare: 'One square, e.g. e4',
+  WhiteMaxDister: 'Two reference squares, e.g. a1h8',
+  WhiteMinDister: 'Two reference squares, e.g. a1h8',
+  BlackMaxDister: 'Two reference squares, e.g. a1h8',
+  BlackMinDister: 'Two reference squares, e.g. a1h8',
+  PromOnly: WALKS,
+  Football: `Optional: ${WALKS}`,
+  Immobilio: `Optional: ${WALKS}`,
+  VaultingKings: `Optional: Transmuting and ${WALKS}`,
+  WhiteVaultingKing: `Optional: Transmuting and ${WALKS}`,
+  BlackVaultingKing: `Optional: Transmuting and ${WALKS}`,
+  BlackMaximummer: MUMMER,
+  WhiteMaximummer: MUMMER,
+  BlackMinimummer: MUMMER,
+  WhiteMinimummer: MUMMER,
+  BlackMustCapture: MUMMER,
+  WhiteMustCapture: MUMMER,
+  Maximummer: MUMMER,
+  SingleBox: 'Optional: Type1, Type2 or Type3',
+  RepublicanChess: 'Optional: Type1 or Type2',
+  AnnanChess: 'Optional: TypeA, TypeB, TypeC or TypeD',
+  NannaChess: 'Optional: TypeA, TypeB, TypeC or TypeD',
+  WhiteOscillatingKings: 'Optional: TypeB or TypeC',
+  BlackOscillatingKings: 'Optional: TypeB or TypeC',
+  KobulKings: 'Optional: White or Black',
+  MultiCaptures: 'Optional: White or Black',
+  Sentinelles:
+    'Optional: PionAdvers, PionNeutre, ParaSentinelles, Berolina, MaximumWhite n…',
+  Breton: 'Optional: Adverse, Chromatic or PY',
+  CASTChess: 'Optional: Inverse',
+  'Take&MakeChess': 'Optional: Absolute',
+  GridChess:
+    'Optional: VerticalShift, HorizontalShift, DiagonalShift, Orthogonal bdf246, Irregular cells, GridLine Ha24',
+  KoeKo: 'Optional: Neighbour and a leaper, e.g. Neighbour N',
+  AntiKoeko: 'Optional: Neighbour and a leaper, e.g. Neighbour N',
+  SAT: 'Optional flight counts for White and Black',
+  StrictSAT: 'Optional flight counts for White and Black',
+  BGL: 'Optional amounts for White and Black, e.g. 5.5 3',
+  RoleExchange: 'Optional maximum number of exchanges',
+  LastCapture: 'Captured walk and square, e.g. Qd4'
+};
+
+const POPEYE_OPTION_SYNTAX: Partial<Record<string, string>> = {
+  Defence: 'Number of defences',
+  Threat: 'Number of moves',
+  MaxSolutions: 'Number of solutions',
+  MaxFlightsquares: 'Number of flight squares',
+  StartMoveNumber: 'Move number',
+  UpToMoveNumber: 'Move number',
+  MaxTime: 'Seconds',
+  EnPassant: 'Departure, passed and arrival squares, e.g. e7e6e5',
+  NoCastling: SQUARES,
+  KeepMatingPiece: 'Walk, e.g. Q',
+  Intelligent: 'Optional maximum number of solutions'
+};
+
+export const POPEYE_GOALS = [
+  { token: '#', example: '#2', detail: 'Mate' },
+  { token: '=', example: '=2', detail: 'Stalemate' },
+  { token: '##!', example: '##!2', detail: 'Counter-mate' },
+  { token: '##', example: '##2', detail: 'Double mate' },
+  { token: '#=', example: '#=2', detail: 'Mate or stalemate' },
+  { token: '==', example: '==2', detail: 'Double stalemate' },
+  { token: '!=', example: '!=2', detail: 'Auto-stalemate' },
+  { token: '!#', example: '!#2', detail: 'Auto-mate' },
+  { token: 'z', example: 'ze52', detail: 'Target square' },
+  { token: '+', example: '+2', detail: 'Check' },
+  { token: 'x', example: 'x2', detail: 'Capture' },
+  { token: '%', example: '%2', detail: 'Material gain' },
+  { token: 'ep', example: 'ep2', detail: 'En passant capture' },
+  { token: 'ctr', example: 'ctr2', detail: 'Circuit by rebirth' },
+  { token: 'ct', example: 'ct2', detail: 'Circuit' },
+  { token: '<>r', example: '<>r2', detail: 'Exchange by rebirth' },
+  { token: '<>', example: '<>2', detail: 'Exchange' },
+  { token: '00', example: '002', detail: 'Castling' },
+  { token: '~', example: '~2', detail: 'Any move' },
+  { token: 'dia', example: 'dia4', detail: 'Proof game' },
+  { token: 'a=>b', example: 'a=>b2', detail: 'A to B' },
+  { token: 'c81', example: 'c812', detail: 'Chess81' },
+  { token: 'k', example: 'k2', detail: 'Kiss' }
+] as const;
+
+export const POPEYE_ZERO_TEMPLATE = 'Zero Move e4 e3';
+
+export const POPEYE_TWIN_TEMPLATES = {
+  move: 'Move e4 e3',
+  exchange: 'Exchange e4 d5',
+  stipulation: 'Stipulation h#3',
+  sstipulation: 'SStipulation white 5s[#]',
+  add: 'Add White Sa1',
+  remove: 'Remove a1',
+  continued: 'Continued Move e3 e2',
+  rotate: 'Rotate 90',
+  condition: 'Condition Circe',
+  PolishType: 'PolishType',
+  mirror: 'Mirror a1<-->h1',
+  shift: 'Shift a1 b1',
+  substitute: 'Substitute Q R'
+} as const;
+
+const HIDDEN = new Set<string>(['CURRENTLYUNUSED', 'unpublishedoption']);
+
+export interface PopeyeKeyword {
+  name: string;
+  syntax?: string | undefined;
+}
+
+export const POPEYE_CONDITIONS: readonly PopeyeKeyword[] = [
+  ...POPEYE_CONDITION_TABLE,
+  ...POPEYE_EXTRA_CONDITIONS
+]
+  .filter((name) => !HIDDEN.has(name))
+  .map((name) => ({ name, syntax: POPEYE_CONDITION_SYNTAX[name] }));
+
+export const POPEYE_OPTIONS: readonly PopeyeKeyword[] =
+  POPEYE_OPTION_TABLE.filter((name) => !HIDDEN.has(name)).map((name) => ({
+    name,
+    syntax: POPEYE_OPTION_SYNTAX[name]
+  }));

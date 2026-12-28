@@ -1,6 +1,7 @@
-const words = (text: string): readonly string[] => text.trim().split(/\s+/);
+const words = (text: string): readonly string[] => 
+  Object.freeze(text.trim().split(/\s+/));
 
-export const POPEYE_COMMANDS = [
+export const POPEYE_COMMANDS = Object.freeze([
   'remark',
   'sstipulation',
   'author',
@@ -17,17 +18,20 @@ export const POPEYE_COMMANDS = [
   'award',
   'InitialGameArray',
   'Forsyth'
-] as const;
-export const POPEYE_BEGIN = ['beginproblem'] as const;
-export const POPEYE_PROBLEM_END = ['endproblem', 'nextproblem'] as const;
-export const POPEYE_TWIN_END = ['twin', 'zeroposition'] as const;
-export const POPEYE_COLOURS = [
+] as const);
+export const POPEYE_COMMAND_WORDS: readonly string[] = Object.freeze(
+  POPEYE_COMMANDS.filter((command) => command !== '\n')
+);
+export const POPEYE_BEGIN = Object.freeze(['beginproblem'] as const);
+export const POPEYE_PROBLEM_END = Object.freeze(['endproblem', 'nextproblem'] as const);
+export const POPEYE_TWIN_END = Object.freeze(['twin', 'zeroposition'] as const);
+export const POPEYE_COLOURS = Object.freeze([
   'White',
   'Black',
   'Neutral',
   'TotalInvisible'
-] as const;
-export const POPEYE_TWINNINGS = [
+] as const);
+export const POPEYE_TWINNINGS = Object.freeze([
   'move',
   'exchange',
   'stipulation',
@@ -41,7 +45,7 @@ export const POPEYE_TWINNINGS = [
   'mirror',
   'shift',
   'substitute'
-] as const;
+] as const);
 export const POPEYE_CONDITION_TABLE = words(`
   Circe MirrorCirce Madrasi Volage Hypervolage BichromChess MonochromChess
   GridChess KoeKo BlackEdgeMover WhiteEdgeMover Leofamily ChineseChess
@@ -94,11 +98,11 @@ export const POPEYE_CONDITION_TABLE = words(`
   Anda AndaInverse HalfInChess AllInChess MainlyInChess AliceChess Immobilio
   PADChess DangerCirce #C
 `);
-export const POPEYE_EXTRA_CONDITIONS = [
+export const POPEYE_EXTRA_CONDITIONS = Object.freeze([
   'Maximummer',
   'UltraSchachZwang'
-] as const;
-export const POPEYE_OPTION_TABLE = [
+] as const);
+export const POPEYE_OPTION_TABLE = Object.freeze([
   'Defence',
   'SetPlay',
   'WhiteToPlay',
@@ -138,4 +142,4 @@ export const POPEYE_OPTION_TABLE = [
   'UpToMoveNumber',
   'TrivialTriesAvoid',
   'MatesIn1'
-] as const;
+] as const);

@@ -25,13 +25,14 @@ async function changePngDPI(blob: Blob, dpi: number): Promise<Blob> {
   for (let i = 4; i < 17; i++) crc = (crcTable[(crc ^ phys[i]!) & 0xff]!) ^ (crc >>> 8);
   dv.setUint32(17, crc ^ 0xffffffff);
 
-  const chunks: Uint8Array[] = [bytes.slice(0, 8)];
+  const view = new DataView(bytes.buffer);
+  const chunks: Uint8Array[] = [bytes.subarray(0, 8)];
   let pos = 8, inserted = false;
   while (pos < bytes.length) {
-    const length = new DataView(bytes.buffer).getUint32(pos);
-    const type = String.fromCharCode(...Array.from(bytes.slice(pos + 4, pos + 8)));
+    const length = view.getUint32(pos);
+    const type = String.fromCharCode(...bytes.subarray(pos + 4, pos + 8));
     if (!inserted && (type === 'IDAT' || type === 'PLTE')) { chunks.push(phys); inserted = true; }
-    if (type !== 'pHYs') chunks.push(bytes.slice(pos, pos + 12 + length));
+    if (type !== 'pHYs') chunks.push(bytes.subarray(pos, pos + 12 + length));
     pos += 12 + length;
   }
   if (!inserted) chunks.splice(chunks.length - 1, 0, phys);
@@ -55,8 +56,8 @@ async function changeJpegDPI(blob: Blob, dpi: number): Promise<Blob> {
       jfif[11] = 1; jfif[12] = (dpi >> 8) & 0xff; jfif[13] = dpi & 0xff;
       jfif[14] = (dpi >> 8) & 0xff; jfif[15] = dpi & 0xff;
       const out = new Uint8Array(bytes.length);
-      out.set(bytes.slice(0, pos)); out.set(jfif, pos);
-      out.set(bytes.slice(pos + 2 + length), pos + 2 + length);
+      out.set(bytes.subarray(0, pos)); out.set(jfif, pos);
+      out.set(bytes.subarray(pos + 2 + length), pos + 2 + length);
       return new Blob([out], { type: 'image/jpeg' });
     }
     if (marker === 0xda) break;
@@ -66,6 +67,6 @@ async function changeJpegDPI(blob: Blob, dpi: number): Promise<Blob> {
   const header = new Uint8Array([0xff,0xe0,0x00,0x10,0x4a,0x46,0x49,0x46,0x00,0x01,0x01,0x01,
     (dpi >> 8) & 0xff, dpi & 0xff, (dpi >> 8) & 0xff, dpi & 0xff, 0x00, 0x00]);
   const out = new Uint8Array(bytes.length + header.length);
-  out.set(bytes.slice(0, 2)); out.set(header, 2); out.set(bytes.slice(2), 2 + header.length);
+  out.set(bytes.subarray(0, 2)); out.set(header, 2); out.set(bytes.subarray(2), 2 + header.length);
   return new Blob([out], { type: 'image/jpeg' });
 }

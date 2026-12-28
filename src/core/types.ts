@@ -1,4 +1,7 @@
-import type { PieceSymbol } from '../fen/notation.ts';
+export type PieceSymbol =
+  | 'P' | 'N' | 'B' | 'R' | 'Q' | 'K'
+  | 'p' | 'n' | 'b' | 'r' | 'q' | 'k'
+  | '';
 
 export type BoardCell = PieceSymbol | (string & {});
 

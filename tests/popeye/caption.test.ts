@@ -7,7 +7,7 @@ import {
   compositionSummary,
   pieceCount,
 } from '../../src/popeye/composition-caption.ts';
-import { compositionSymbolSVG, isCompositionSymbol, isTurnSymmetric } from '../../src/popeye/composition-symbols.ts';
+import { compositionSymbolSVG, isCompositionSymbol, isTurnSymmetric } from '../../src/fairy/composition-symbols.ts';
 
 const PROBLEM = [
   'BeginProblem',

@@ -13,9 +13,8 @@ import {
 import {
   isCompositionSymbol,
   isTurnSymmetric
-} from '../popeye/composition-symbols.ts';
-import type { PieceSymbol } from '../fen/notation.ts';
-import type { BoardCell, ChessBoard } from '../core/types.ts';
+} from './composition-symbols.ts';
+import type { BoardCell, ChessBoard, PieceSymbol } from '../core/types.ts';
 
 import { parseNamedCell } from './cells.ts';
 

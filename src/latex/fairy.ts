@@ -7,13 +7,13 @@ import type { CellCode } from '../fairy/board-cells.ts';
 import { baseCells, parseCellCode } from '../fairy/board-cells.ts';
 import { parseNamedCell } from '../fairy/cells.ts';
 import type { CompositionSymbolType } from '../fairy/pieces.ts';
-import { isFairyFEN, parseFEN, positionContext } from '../fairy/position.ts';
+import { isFairyFEN, parseFEN, positionContext } from '../position/notation.ts';
 import { standInBoard } from './stand-ins.ts';
 import {
   compositionPieces,
   compositionSummary
 } from '../popeye/composition-caption.ts';
-import { isCompositionSymbol } from '../popeye/composition-symbols.ts';
+import { isCompositionSymbol } from '../fairy/composition-symbols.ts';
 
 const DIAGRAM_TYPES = {
   K: 'K',
