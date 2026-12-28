@@ -74,8 +74,10 @@ barrel files.
   line, branch and function coverage gates with `--coverage`. Move generation is
   verified against published perft counts.
 - **Package checks:** `npm run smoke` loads every subpath of the `exports` map with
-  `import` and `require` and exercises it; `npm run check:package` verifies that every export
-  target is in the packed tarball. CI runs both, and runs the built package on Node 20.
+  `import` and `require` and exercises it; `npm run check:source` enforces the layers
+  above, a 200-line limit per file and a ban on `any`; `npm run check:size` enforces
+  the gzip budget of each entry; `npm run check:package` verifies that every export
+  target is in the packed tarball. CI runs all of them, and runs the built package on Node 20.
 - **Release:** `semantic-release` computes the version from Conventional
   Commits, updates the changelog, publishes to npm over OIDC, and cuts a GitHub
   Release.

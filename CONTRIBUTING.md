@@ -52,7 +52,7 @@ chore/<short-description>
 npm run validate
 ```
 
-It runs the type check, the tests with the coverage gates CI enforces, the build, a smoke test of every entry point and a check of the packed files. After a change to a hot path, compare `npm run bench` before and after.
+It runs the type check, the tests with the coverage gates CI enforces, the build, a smoke test of every entry point, a check of module layers, type safety, file length (200 lines at most) and gzip budgets, and a check of the packed files. After a change to a hot path, compare `npm run bench` before and after.
 
 ### Commit message format
 
