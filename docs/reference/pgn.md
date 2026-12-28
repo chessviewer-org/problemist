@@ -24,7 +24,7 @@ pgnContinuation(game.root); // → '1. e4 1... e5 (1... c5) 2. Nf3'
 
 ## Types
 
-`PgnGame` has `headers` (a `Map`), the `root` node and the `result`. The root node is the starting position, taken from the `FEN` header when there is one.
+`PgnGame` has `headers` (a `Map`), the `root` node and the `result`. The root node is the starting position, taken from the `FEN` header when there is one. The header may hold a FEN or a Popeye problem on one line, as long as every piece is orthodox.
 
 | `PgnNode` field | Content |
 | --- | --- |

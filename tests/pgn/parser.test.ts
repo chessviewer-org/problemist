@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { parsePgnGames, pgnContinuation, type PgnNode } from '../../src/pgn/parser.ts';
-import { positionFen } from '../../src/rules/position.ts';
+import { pgnContinuation } from '../../src/pgn/continuation.ts';
+import { parsePgnGames } from '../../src/pgn/parser.ts';
+import type { PgnNode } from '../../src/pgn/tree.ts';
+import { positionFen } from '../../src/rules/board-moves.ts';
 
 function lastNode(text: string): PgnNode {
   let node = parsePgnGames(text)[0]!.root;
@@ -107,6 +109,7 @@ test('each malformed game names its exact problem', () => {
     ['1.e4 e5 2.Ke2# *', 'Incorrect check indication: Ke2#'],
     ['; only a comment', 'No PGN games found.'],
     ['[SetUp "1"] 1.e4 *', 'SetUp requires a FEN header.'],
+    ['[FEN "7k/8/8/8/8/8/8/K6-Q w - - 0 1"] *', 'PGN requires a standard chess position.'],
     ['[Variant "Atomic"] 1.e4 *', 'Only standard chess PGN games are supported.'],
   ];
   for (const [text, message] of cases) assert.throws(() => parsePgnGames(text), { message }, text);
@@ -121,4 +124,19 @@ test('a byte order mark, queenside castling and dotted move numbers are accepted
   const node = lastNode('\uFEFF1.d4 d5 2.Nc3 Nc6 3.Bf4 Bf5 4.Qd2 Qd7 5.O-O-O 5...O-O-O *');
   assert.equal(node.san, 'O-O-O');
   assert.equal(node.parent!.san, 'O-O-O');
+});
+
+test('a FEN header may hold an orthodox Popeye problem', () => {
+  const game = parsePgnGames('[FEN "BeginProblem Pieces White Ke1 Rh1 Black Ke8 EndProblem"]\n1.Kd2 *')[0]!;
+  assert.equal(positionFen(game.root.position), '4k3/8/8/8/8/8/8/4K2R w - - 0 1');
+  assert.equal(game.root.children[0]!.san, 'Kd2');
+  assert.throws(
+    () => parsePgnGames('[FEN "BeginProblem Pieces White Ke1 Ga1 Black Ke8 EndProblem"]\n*'),
+    { message: 'PGN requires a standard chess position.' },
+  );
+});
+
+test('an unreadable FEN header keeps the notation error', () => {
+  assert.throws(() => parsePgnGames('[FEN " "]\n*'), { message: 'FEN is empty.' });
+  assert.throws(() => parsePgnGames('[FEN "7k/8/8/8/8/8/8/K5-Q w - - 0 1"]\n*'), { message: 'Rank 8 has 7 squares instead of 8.' });
 });

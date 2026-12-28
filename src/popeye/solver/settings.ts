@@ -15,4 +15,3 @@ export const DEFAULT_ANALYSIS_SETTINGS: AnalysisSettings = {
   variations: true,
   threats: true
 };
-

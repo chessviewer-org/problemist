@@ -42,7 +42,7 @@ Go to **Actions → Release → Run workflow → Run**.
 The workflow then automatically:
 
 1. Runs the test suite.
-2. Builds the distributable bundles.
+2. Builds the distributable modules.
 3. Computes the next version from commit messages
    (`feat` → minor, `fix` → patch, `BREAKING CHANGE` → minor until 1.0).
 4. Updates `CHANGELOG.md`.

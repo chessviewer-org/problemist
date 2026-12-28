@@ -1,5 +1,5 @@
-import type { BoardAnimation } from '../../rules/motion.ts';
 import type { ChessBoard } from '../../core/types.ts';
+import type { BoardAnimation } from '../../rules/motion.ts';
 
 export interface PreviewMove {
   text: string;

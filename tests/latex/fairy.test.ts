@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import { STARTING_FEN } from '../../src/core/constants.ts';
-import { fairyDiagramPieces, generatePositionLatex } from '../../src/latex/fairy.ts';
+import {
+  fairyDiagramPieces,
+  generatePositionLatex
+} from '../../src/latex/fairy.ts';
 
 describe('fairy LaTeX', () => {
   const emptyBoard = () =>

@@ -1,0 +1,22 @@
+export const FAIRY_ATTRIBUTES = Object.freeze([
+  'Royal',
+  'Kamikaze',
+  'Paralysing',
+  'Chameleon',
+  'Jigger',
+  'Volage',
+  'Functionary',
+  'HalfNeutral',
+  'HurdleColourChanging',
+  'Protean',
+  'Magic',
+  'Uncapturable',
+  'Patrol',
+  'FrischAuf',
+  'Bul',
+  'Dob',
+  'Anda',
+  'AndaInverse',
+  'AliceA',
+  'AliceB'
+] as const);

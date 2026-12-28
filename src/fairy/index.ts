@@ -1,50 +1,53 @@
 export {
+  type BoardCell,
+  type ChessBoard,
+  isChessBoard
+} from '../core/types.ts';
+export {
+  getFENValidationError,
+  isFairyFEN,
+  MAX_FFEN_LENGTH,
+  MAX_POSITION_LENGTH,
+  normalizePositionFEN,
+  parseFEN,
+  positionContext,
+  type PositionContext,
+  serializePosition,
+  validateFEN,
+  validateFENDetailed
+} from '../position/notation.ts';
+export { FAIRY_ATTRIBUTES } from './attributes.ts';
+export {
   baseCells,
   boardToFEN,
+  type CellCode,
   cellName,
   cellToFenPiece,
   describeBoardPosition,
   isFairyCell,
   parseCellCode,
   positionPieceCounts,
-  symbolCell,
-  type CellCode,
+  symbolCell
 } from './board-cells.ts';
-export { FAIRY_ATTRIBUTES, FAIRY_FAMILIES, FAIRY_WALKS } from './catalogue.ts';
-export {
-  fairyDiscSVG,
-  fairyLetterSVG,
-  namedCell,
-  parseNamedCell,
-  type NamedCell,
-} from './cells.ts';
+export { FAIRY_WALKS } from './catalogue.ts';
+export { namedCell, type NamedCell, parseNamedCell } from './cells.ts';
+export { FAIRY_FAMILIES } from './families.ts';
+export { fairyDiscSVG, fairyLetterSVG } from './glyphs.ts';
 export {
   COMPOSITION_SYMBOL_TYPES,
+  type CompositionSymbolType,
   FAIRY_COLORS,
   FAIRY_DIR,
   FAIRY_PIECE_TYPES,
   FAIRY_ROTATIONS,
   fairyCode,
-  type CompositionSymbolType,
   type FairyColor,
   type FairyPieceType,
-  type FairyRotation,
+  type FairyRotation
 } from './pieces.ts';
 export {
-  MAX_FFEN_LENGTH,
-  MAX_POSITION_LENGTH,
-  getFENValidationError,
-  isFairyFEN,
-  normalizePositionFEN,
-  parseFEN,
-  positionContext,
-  serializePosition,
-  validateFEN,
-  validateFENDetailed,
-  type PositionContext,
-} from './position.ts';
-export {
   canShift,
+  type MirrorAxis,
   mirrorBoard,
   mirrorBoardA1H8,
   mirrorBoardA8H1,
@@ -55,11 +58,9 @@ export {
   rotateBoardLeft,
   rotateBoardRight,
   shiftBoard,
+  type ShiftDirection,
   swapColours,
   swappedCell,
-  withoutRights,
-  type MirrorAxis,
-  type ShiftDirection,
   type Turn,
+  withoutRights
 } from './transforms.ts';
-export { isChessBoard, type BoardCell, type ChessBoard } from '../core/types.ts';

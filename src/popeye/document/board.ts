@@ -1,6 +1,7 @@
-import { fairyAttribute, fairyWalk, namedCell } from '../../fairy/cells.ts';
-import { POPEYE_COLOURS, popeyeLookup } from '../language.ts';
+import { uniquePrefix } from '../../core/prefix.ts';
 import type { BoardCell, ChessBoard } from '../../core/types.ts';
+import { fairyAttribute, fairyWalk, namedCell } from '../../fairy/cells.ts';
+import { POPEYE_COLOURS } from '../vocabulary/tables.ts';
 
 const COLORS = { White: 'w', Black: 'b', Neutral: 'n' } as const;
 const ARRAY_PIECES = 'RSBQKBSR';
@@ -31,7 +32,7 @@ export function parsePieces(value: string, board: ChessBoard) {
   let placed = false;
   let flagged = true;
   for (const raw of value.trim().split(/\s+/).filter(Boolean)) {
-    const colour = popeyeLookup(POPEYE_COLOURS, raw);
+    const colour = uniquePrefix(POPEYE_COLOURS, raw);
     if (colour === 'TotalInvisible')
       throw new Error(
         'Total invisible pieces have no square, so they cannot be shown on a diagram.'

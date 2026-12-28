@@ -1,86 +1,92 @@
 import type { ChessBoard } from '../core/types.ts';
+import { opponent, type Position } from './chess-position.ts';
+import { type Color, type Piece, pieceOf } from './pieces.ts';
 
-import { inside, opponent, type Position } from './chess-position.ts';
-import { type Color, pieceOf, type Spec, SPECS } from './pieces.ts';
+export type Grid = Array<Piece | null>;
 
-export function reach(
-  board: ChessBoard,
-  row: number,
-  col: number,
-  spec: Spec
-): Array<[number, number]> {
-  const squares: Array<[number, number]> = [];
-  for (const [dr, dc] of spec.leap)
-    if (inside(row + dr, col + dc)) squares.push([row + dr, col + dc]);
-  for (const [dr, dc] of spec.ride)
-    for (let r = row + dr, c = col + dc; inside(r, c); r += dr, c += dc) {
-      squares.push([r, c]);
-      if (pieceOf(board[r]![c]!)) break;
+export const squareIndex = (row: number, col: number) => row * 8 + col;
+export const pawnStep = (mover: Color) => (mover === 'w' ? -1 : 1);
+
+export function gridOf(board: ChessBoard): Grid {
+  const grid: Grid = [];
+  for (let row = 0; row < 8; row++)
+    for (let col = 0; col < 8; col++) grid.push(pieceOf(board[row]![col]!));
+  return grid;
+}
+
+const approachTo = (piece: Piece, from: number, to: number) =>
+  piece.approaches[
+    ((to >> 3) - (from >> 3) + 7) * 15 + (to & 7) - (from & 7) + 7
+  ];
+
+function hits(
+  grid: Grid,
+  piece: Piece,
+  from: number,
+  to: number,
+  by: Color
+): boolean {
+  if (piece.walk === 'P')
+    return (
+      (to >> 3) - (from >> 3) === pawnStep(by) &&
+      Math.abs((to & 7) - (from & 7)) === 1
+    );
+  const approach = approachTo(piece, from, to);
+  if (!approach) return false;
+  let square = from;
+  for (let left = approach.clear; left > 0; left--) {
+    square += approach.step;
+    if (grid[square]) return false;
+  }
+  return !approach.hurdle || !!grid[to - approach.step];
+}
+
+export function isAttacked(grid: Grid, square: number, by: Color): boolean {
+  const own = opponent(by);
+  for (let from = 0; from < 64; from++) {
+    const piece = grid[from];
+    if (piece && piece.color !== own && hits(grid, piece, from, square, by))
+      return true;
+  }
+  return false;
+}
+
+export function linesToward(
+  grid: Grid,
+  squares: readonly number[],
+  by: Color
+): Uint8Array {
+  const lines = new Uint8Array(64);
+  const own = opponent(by);
+  for (let from = 0; from < 64; from++) {
+    const piece = grid[from];
+    if (!piece || piece.color === own) continue;
+    for (const target of squares) {
+      const step = approachTo(piece, from, target)?.step;
+      if (step === undefined) continue;
+      for (let square = from + step; square !== target; square += step)
+        lines[square] = 1;
     }
-  for (const [dr, dc] of spec.hop) {
-    let r = row + dr;
-    let c = col + dc;
-    while (inside(r, c) && !pieceOf(board[r]![c]!)) {
-      r += dr;
-      c += dc;
-    }
-    if (inside(r + dr, c + dc)) squares.push([r + dr, c + dc]);
+  }
+  return lines;
+}
+
+export function kingSquares(grid: Grid, color: Color): number[] {
+  const squares: number[] = [];
+  for (let square = 0; square < 64; square++) {
+    const piece = grid[square];
+    if (piece?.walk === 'K' && piece.color === color) squares.push(square);
   }
   return squares;
 }
 
-export const pawnStep = (mover: Color) => (mover === 'w' ? -1 : 1);
-
-function hits(
-  board: ChessBoard,
-  row: number,
-  col: number,
-  spec: Spec,
-  targetRow: number,
-  targetCol: number
-): boolean {
-  const dRow = targetRow - row;
-  const dCol = targetCol - col;
-  for (const [dr, dc] of spec.leap) if (dr === dRow && dc === dCol) return true;
-  for (const [dr, dc] of spec.ride) {
-    const steps = dr !== 0 ? dRow / dr : dCol / dc;
-    if (steps <= 0) continue;
-    if (dr * steps !== dRow || dc * steps !== dCol) continue;
-    let clear = true;
-    for (let k = 1; k < steps && clear; k++)
-      if (pieceOf(board[row + k * dr]![col + k * dc]!)) clear = false;
-    if (clear) return true;
-  }
-  for (const [dr, dc] of spec.hop) {
-    let r = row + dr;
-    let c = col + dc;
-    while (inside(r, c) && !pieceOf(board[r]![c]!)) {
-      r += dr;
-      c += dc;
-    }
-    if (r + dr === targetRow && c + dc === targetCol) return true;
-  }
-  return false;
+export function kingAttacked(grid: Grid, color: Color): boolean {
+  const enemy = opponent(color);
+  return kingSquares(grid, color).some((king) => isAttacked(grid, king, enemy));
 }
 
-export function isAttacked(
-  board: ChessBoard,
-  row: number,
-  col: number,
-  by: Color
-): boolean {
-  for (let r = 0; r < 8; r++)
-    for (let c = 0; c < 8; c++) {
-      const piece = pieceOf(board[r]![c]!);
-      if (!piece || (piece.color !== by && piece.color !== 'n')) continue;
-      if (piece.walk === 'P') {
-        if (r + pawnStep(by) === row && Math.abs(c - col) === 1) return true;
-        continue;
-      }
-      const spec = SPECS[piece.walk];
-      if (spec && hits(board, r, c, spec, row, col)) return true;
-    }
-  return false;
+export function inCheck(position: Position, color: Color): boolean {
+  return kingAttacked(gridOf(position.board), color);
 }
 
 export function kingSquare(
@@ -93,23 +99,4 @@ export function kingSquare(
     if (col >= 0) return [row, col];
   }
   return null;
-}
-
-export function kingAttacked(board: ChessBoard, color: Color): boolean {
-  const enemy = opponent(color);
-  for (let r = 0; r < 8; r++)
-    for (let c = 0; c < 8; c++) {
-      const piece = pieceOf(board[r]![c]!);
-      if (
-        piece?.walk === 'K' &&
-        piece.color === color &&
-        isAttacked(board, r, c, enemy)
-      )
-        return true;
-    }
-  return false;
-}
-
-export function inCheck(position: Position, color: Color): boolean {
-  return kingAttacked(position.board, color);
 }

@@ -1,5 +1,6 @@
-import { type BoardMatrix, type PieceSymbol } from '../fen/notation.ts';
-import { squareToIndices, indicesToSquare } from '../core/coordinates.ts';
+import { indicesToSquare, squareToIndices } from '../core/coordinates.ts';
+import type { PieceSymbol } from '../core/types.ts';
+import type { BoardMatrix } from '../fen/parse.ts';
 
 export type SquareRef = string | readonly [number, number];
 

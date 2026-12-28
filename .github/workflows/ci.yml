@@ -45,14 +45,20 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
+      - name: Check layers, file length and type safety
+        run: npm run check:source
+
       - name: Tests with coverage gates
         run: npm run test:coverage
 
       - name: Build
         run: npm run build
 
-      - name: Smoke-test every entry point (ESM and CJS)
+      - name: Smoke-test every entry point (import and require)
         run: npm run smoke
+
+      - name: Check gzip budgets
+        run: npm run check:size
 
       - name: Check package contents
         if: matrix.node == 24
@@ -82,5 +88,5 @@ jobs:
         with:
           node-version: 20
 
-      - name: Smoke-test every entry point (ESM and CJS)
+      - name: Smoke-test every entry point (import and require)
         run: npm run smoke

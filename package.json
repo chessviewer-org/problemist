@@ -3,39 +3,31 @@
   "version": "0.1.1",
   "description": "Chess problem toolkit: orthodox and fairy FEN, Popeye problem documents and translation, perft-verified legal move generation, SVG diagrams and LaTeX export. No dependencies; runs in Node.js and browsers.",
   "type": "module",
-  "main": "./dist/index.cjs",
-  "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js",
-      "require": "./dist/index.cjs"
+      "default": "./dist/index.js"
     },
     "./rules": {
       "types": "./dist/rules/index.d.ts",
-      "import": "./dist/rules/index.js",
-      "require": "./dist/rules/index.cjs"
+      "default": "./dist/rules/index.js"
     },
     "./fairy": {
       "types": "./dist/fairy/index.d.ts",
-      "import": "./dist/fairy/index.js",
-      "require": "./dist/fairy/index.cjs"
+      "default": "./dist/fairy/index.js"
     },
     "./popeye": {
       "types": "./dist/popeye/index.d.ts",
-      "import": "./dist/popeye/index.js",
-      "require": "./dist/popeye/index.cjs"
+      "default": "./dist/popeye/index.js"
     },
     "./pgn": {
       "types": "./dist/pgn/index.d.ts",
-      "import": "./dist/pgn/index.js",
-      "require": "./dist/pgn/index.cjs"
+      "default": "./dist/pgn/index.js"
     },
     "./latex": {
       "types": "./dist/latex/index.d.ts",
-      "import": "./dist/latex/index.js",
-      "require": "./dist/latex/index.cjs"
+      "default": "./dist/latex/index.js"
     },
     "./package.json": "./package.json"
   },
@@ -47,14 +39,18 @@
     "THIRD_PARTY_NOTICES.md"
   ],
   "scripts": {
-    "build": "tsup && tsc -p tsconfig.json --emitDeclarationOnly",
-    "dev": "tsup --watch",
+    "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\"",
+    "build": "npm run clean && tsc -p tsconfig.json",
+    "dev": "tsc -p tsconfig.json --watch",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "node scripts/test.mjs",
     "test:coverage": "node scripts/test.mjs --coverage",
+    "bench": "node scripts/bench.mjs",
     "smoke": "node scripts/smoke.mjs",
+    "check:source": "node scripts/check-source.mjs",
+    "check:size": "node scripts/check-size.mjs",
     "check:package": "node scripts/check-package.mjs",
-    "validate": "npm run typecheck && npm run test:coverage && npm run build && npm run smoke && npm run check:package",
+    "validate": "npm run typecheck && npm run check:source && npm run test:coverage && npm run build && npm run smoke && npm run check:size && npm run check:package",
     "prepublishOnly": "npm run validate"
   },
   "keywords": [
@@ -105,11 +101,10 @@
     "@semantic-release/release-notes-generator": "^15.0.1",
     "conventional-changelog-conventionalcommits": "10.2.1",
     "semantic-release": "^26.0.3",
-    "tsup": "^9.0.0",
     "typescript": "^7.1.2"
   },
   "engines": {
-    "node": ">=20"
+    "node": ">=20.19"
   },
   "sideEffects": false,
   "publishConfig": {

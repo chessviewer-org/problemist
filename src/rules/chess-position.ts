@@ -1,5 +1,4 @@
 import type { ChessBoard } from '../core/types.ts';
-
 import type { Color } from './pieces.ts';
 
 export interface Position {
@@ -22,12 +21,15 @@ export interface Move {
 
 export const inside = (row: number, col: number) =>
   row >= 0 && row < 8 && col >= 0 && col < 8;
+
 export const squareName = (row: number, col: number) =>
   `${'abcdefgh'[col]}${8 - row}`;
+
 export const squareCoords = (name: string): [number, number] => [
   8 - Number(name[1]),
   name.charCodeAt(0) - 97
 ];
+
 export const opponent = (color: Color): Color => (color === 'w' ? 'b' : 'w');
 
 const HOME_RIGHTS: ReadonlyArray<[string, number, number, string]> = [

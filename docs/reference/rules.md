@@ -5,11 +5,9 @@
 ## Example
 
 ```ts
-import { parseFEN } from 'problemist/fairy';
-import { legalMoves, parseUciMove, play, positionFen, positionFromFen, sanMove } from 'problemist/rules';
+import { legalMoves, parseUciMove, play, positionFen, readPosition, sanMove } from 'problemist/rules';
 
-const fen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-const position = positionFromFen(parseFEN(fen), fen);
+const position = readPosition('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
 
 legalMoves(position).length; // → 20
 
@@ -25,7 +23,8 @@ A `Position` holds the `board`, the side to move (`turn`), `castling`, `enPassan
 
 | Function | Result |
 | --- | --- |
-| `positionFromFen(board, fen)` | A `Position` from a board and the fields of a FEN. Castling rights and en passant squares that the board does not support are dropped. |
+| `readPosition(fen)` | A `Position` from a FEN, a Fairy FEN or a Popeye problem. |
+| `positionFromFen(board, fen)` | A `Position` from a board you already have and the fields of a FEN. Castling rights and en passant squares that the board does not support are dropped. |
 | `checkedPosition(board, fen, hypothetical?)` | The same, but throws an `Error` that names the problem when the position is not legal, for example a missing king. |
 | `positionFen(position)` | The six-field FEN. Throws for boards with named fairy pieces, which need Popeye notation. |
 | `isOrthodoxBoard(board)` | `true` when the board has only orthodox pieces. |

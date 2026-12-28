@@ -30,7 +30,8 @@ helpers.
 | `board/` | Pure board operations and framework-free click, drag and palette-drop logic. | root |
 | `diagram/` | Self-contained SVG diagrams, annotations, hatched squares and halos, inline pieces, themes and contrast. | root |
 | `image/` | PNG and JPEG dimensions, physical print size, DPI metadata and export quality presets. | root |
-| `fairy/` | Fairy walk catalogue, named cells, Joost de Heer FFEN, fairy-aware positions and board transforms. | `/fairy` |
+| `fairy/` | Fairy walk catalogue, named cells, diagram symbols and glyphs, and board transforms. | `/fairy` |
+| `position/` | Reads and writes a position in any supported notation: FEN, FFEN or Popeye. | `/fairy` |
 | `rules/` | Legal moves for orthodox and fairy walks, SAN, UCI, legality and move animation. | `/rules` |
 | `popeye/` | Popeye documents, vocabulary, grammar, translation, captions, problem fields and solver input and output. | `/popeye` |
 | `pgn/` | PGN games replayed through the rules engine. | `/pgn` |
@@ -38,23 +39,45 @@ helpers.
 
 Each entry's `index.ts` is the only file that defines its public surface.
 
+## Layers
+
+A module imports only from its own folder or from a lower layer, and import cycles are
+not allowed. From the bottom up:
+
+1. `core/`
+2. `fen/`
+3. `board/`, `diagram/`, `image/`
+4. `fairy/`
+5. Popeye notation: `popeye/vocabulary/`, `popeye/translation/`, `popeye/document/`
+6. `position/`
+7. `rules/`
+8. Popeye applications: `popeye/problem/`, `popeye/solver/`
+9. `pgn/`, `latex/`
+
+Entry files only re-export, so they may reach any layer; no module may import them.
+Every other import points at the module that defines the symbol; there are no internal
+barrel files.
+
 ## Build pipeline
 
-- **Bundler:** `tsup` emits ESM and CJS for six entries with shared chunks; `tsc`
-  emits the declaration files.
+- **Compiler:** `tsc` alone emits one ES module and one declaration file per source
+  file. There is no bundler: with `sideEffects: false`, the application's own
+  bundler drops every module it does not reach.
 - **Entries:** `problemist` plus the subpaths `/rules`, `/fairy`, `/popeye`, `/pgn`
   and `/latex`, so applications load only the domains they use.
-- **Package exports:** the `exports` map in `package.json` resolves `types`,
-  `import`, and `require` conditions.
+- **Package exports:** the `exports` map in `package.json` resolves the
+  `types` and `default` conditions. Node.js 20.19 and later can `require` the ES modules.
 - **Sources:** relative imports use `.ts` specifiers; `tsc` rewrites them to `.js`
   (`rewriteRelativeImportExtensions`), so Node.js runs the sources directly.
 - **Tests:** `scripts/test.mjs` runs every `tests/**/*.test.ts` file with the Node.js
   test runner and its native TypeScript support, in UTC and en-US, and enforces
   line, branch and function coverage gates with `--coverage`. Move generation is
   verified against published perft counts.
-- **Package checks:** `npm run smoke` imports every subpath of the `exports` map as
-  ESM and CJS and exercises it; `npm run check:package` verifies that every export
-  target is in the packed tarball. CI runs both, and runs the built package on Node 20.
+- **Package checks:** `npm run smoke` loads every subpath of the `exports` map with
+  `import` and `require` and exercises it; `npm run check:source` enforces the layers
+  above, a 200-line limit per file and a ban on `any`; `npm run check:size` enforces
+  the gzip budget of each entry; `npm run check:package` verifies that every export
+  target is in the packed tarball. CI runs all of them, and runs the built package on Node 20.
 - **Release:** `semantic-release` computes the version from Conventional
   Commits, updates the changelog, publishes to npm over OIDC, and cuts a GitHub
   Release.

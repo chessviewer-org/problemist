@@ -1,4 +1,5 @@
-import { parseFEN, boardToFEN, FENParseError, type BoardMatrix } from './notation.ts';
+import { boardToFEN } from './board.ts';
+import { type BoardMatrix, FENParseError, parseFEN } from './parse.ts';
 
 export type ActiveColor = 'w' | 'b';
 

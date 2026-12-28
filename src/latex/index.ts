@@ -1,35 +1,35 @@
+export { generateBoardLatex, type LatexExportConfig } from './board.ts';
 export {
-  generateBoardLatex,
-  generateLatexDocument,
-  escapeLatex,
-  pieceCounts,
-  isLatexPackage,
-  isLatexBoardSize,
-  isLatexCaptionStyle,
-  LATEX_CAPTION_STYLES,
-  LATEX_PACKAGES,
-  LATEX_PACKAGE_META,
-  LATEX_BOARD_SIZES,
-  LATEX_BOARD_SIZE_PT,
-  LATEX_DIAGRAM_SIZE_PT,
-  LATEX_DOCUMENT_CLASSES,
-  LATEX_PAPER_SIZES,
-  LATEX_FONT_SIZES,
   LATEX_COLUMN_RANGE,
+  LATEX_DOCUMENT_CLASSES,
+  LATEX_FONT_SIZES,
   LATEX_MARGIN_RANGE_MM,
   LATEX_MAX_POSITIONS,
+  LATEX_PAPER_SIZES,
+  type LatexDocumentClass,
+  type LatexDocumentConfig,
+  type LatexFontSize,
+  type LatexLayoutOptions,
+  type LatexPaperSize
+} from './document-options.ts';
+export { generateLatexDocument } from './document.ts';
+export { fairyDiagramPieces, generatePositionLatex } from './fairy.ts';
+export {
+  isLatexBoardSize,
+  isLatexCaptionStyle,
+  isLatexPackage,
+  LATEX_BOARD_SIZE_PT,
+  LATEX_BOARD_SIZES,
+  LATEX_CAPTION_STYLES,
+  LATEX_DIAGRAM_SIZE_PT,
+  LATEX_PACKAGE_META,
+  LATEX_PACKAGES,
   type LatexBoardSize,
   type LatexCaptionStyle,
-  type LatexPackage,
   type LatexOutputMode,
-  type LatexPackageMeta,
-  type LatexPosition,
-  type LatexExportConfig,
-  type LatexLayoutOptions,
-  type LatexDocumentConfig,
-  type LatexDocumentClass,
-  type LatexPaperSize,
-  type LatexFontSize,
-} from './board.ts';
-export { fairyDiagramPieces, generatePositionLatex } from './fairy.ts';
+  type LatexPackage,
+  type LatexPackageMeta
+} from './options.ts';
+export { type LatexPosition, pieceCounts } from './position.ts';
 export { standInBoard, standInCell, standInGlyphs } from './stand-ins.ts';
+export { escapeLatex } from './text.ts';

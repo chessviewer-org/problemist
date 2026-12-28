@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { baseCells, boardToFEN, cellName, cellToFenPiece, isFairyCell, parseCellCode } from '../../src/fairy/board-cells.ts';
-import { type ChessBoard, type PieceSymbol } from '../../src/core/types.ts';
+import type { ChessBoard, PieceSymbol } from '../../src/core/types.ts';
+import {
+  baseCells,
+  boardToFEN,
+  cellName,
+  cellToFenPiece,
+  isFairyCell,
+  parseCellCode
+} from '../../src/fairy/board-cells.ts';
 
 describe('board cells', () => {
   const EMPTY: PieceSymbol[][] = Array.from({ length: 8 }, () =>

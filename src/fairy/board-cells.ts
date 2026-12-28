@@ -1,25 +1,17 @@
 import { indicesToSquare } from '../core/coordinates.ts';
+import type { BoardCell, ChessBoard, PieceSymbol } from '../core/types.ts';
 import {
   describeBoardPosition as describeStandardBoard,
   pieceToName as fenPieceToName
-} from '../fen/notation.ts';
-
+} from '../fen/board.ts';
+import { parseNamedCell } from './cells.ts';
+import { isCompositionSymbol, isTurnSymmetric } from './composition-symbols.ts';
 import {
   fairyCode,
   type FairyColor,
   type FairyPieceType,
   type FairyRotation
 } from './pieces.ts';
-import {
-  isCompositionSymbol,
-  isTurnSymmetric
-} from '../popeye/composition-symbols.ts';
-import type { PieceSymbol } from '../fen/notation.ts';
-import type { BoardCell, ChessBoard } from '../core/types.ts';
-
-import { parseNamedCell } from './cells.ts';
-
-export type { BoardCell } from '../core/types.ts';
 
 const CELL_CODE = /^([wbn])([KQRBNPCXSTAD])(90|180|270)?$/;
 

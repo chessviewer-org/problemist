@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { isAttacked } from '../../src/rules/attacks.ts';
-import { legalMoves, positionFromFen, squareName } from '../../src/rules/moves.ts';
 import type { ChessBoard } from '../../src/core/types.ts';
+import { gridOf, isAttacked, squareIndex } from '../../src/rules/attacks.ts';
+import { positionFromFen, squareName } from '../../src/rules/chess-position.ts';
+import { legalMoves } from '../../src/rules/legal-moves.ts';
 
 function board(cells: Record<string, string>): ChessBoard {
   const grid: ChessBoard = Array.from({ length: 8 }, () => Array<string>(8).fill(''));
@@ -16,7 +17,7 @@ const at = (square: string): [number, number] => [8 - Number(square[1]), square.
 
 function attacked(cells: Record<string, string>, square: string, by: 'w' | 'b') {
   const [row, col] = at(square);
-  return isAttacked(board(cells), row, col, by);
+  return isAttacked(gridOf(board(cells)), squareIndex(row, col), by);
 }
 
 function targets(cells: Record<string, string>, from: string): string[] {

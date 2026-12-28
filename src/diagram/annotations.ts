@@ -27,6 +27,7 @@ export interface BoardAnnotations {
 
 // Constants
 const DEFAULT_HIGHLIGHT_COLOR = '#ffeb3b';
+
 const DEFAULT_ARROW_COLOR = '#15781b';
 const CHECK_COLOR = '#e8412c';
 

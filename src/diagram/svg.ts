@@ -1,22 +1,24 @@
-import { parseFEN, type BoardMatrix } from '../fen/notation.ts';
-import { getPieceSVG } from './pieces.ts';
+import { squareToIndices } from '../core/coordinates.ts';
+import { isValidHexColor } from '../core/validation.ts';
+import { parseFEN } from '../fen/parse.ts';
 import {
-  renderHighlightsSVG,
+  type BoardAnnotations,
+  escapeXml,
   renderArrowsSVG,
   renderCheckIndicatorSVG,
-  sanitizeAnnotations,
-  escapeXml,
-  type BoardAnnotations,
+  renderHighlightsSVG,
+  sanitizeAnnotations
 } from './annotations.ts';
-import { isValidHexColor } from '../core/validation.ts';
+import { borderLabels, innerLabels } from './labels.ts';
+import { diagramLayout, type DiagramLayout, squareOrigin } from './layout.ts';
 import {
-  boardOutlineWidth,
   hatchBoardPath,
   hatchLineWidth,
   pieceHaloRadius,
   pieceHaloStyleSVG,
-  type SquarePattern,
+  type SquarePattern
 } from './pattern.ts';
+import { getPieceSVG } from './pieces.ts';
 
 export interface DiagramOptions {
   fen: string;
@@ -36,215 +38,123 @@ export interface DiagramOptions {
 const PIECE_VIEWBOX = 45;
 const PIECE_STROKE = 1.5;
 
-function safeColor(color: string | undefined, fallback: string): string {
-  if (color && isValidHexColor(color)) return color;
-  return fallback;
+const NAMED_COORD_COLORS = new Map([
+  ['white', '#ffffff'],
+  ['black', '#000000']
+]);
+
+const safeColor = (color: string | undefined, fallback: string) =>
+  color && isValidHexColor(color) ? color : fallback;
+
+function frameRects({ width, height, frame }: DiagramLayout): string[] {
+  if (frame === 0) return [];
+  const rect = (x: number, y: number, w: number, h: number) =>
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#333333"/>`;
+  return [
+    rect(0, 0, width, frame),
+    rect(0, height - frame, width, frame),
+    rect(0, 0, frame, height),
+    rect(width - frame, 0, frame, height)
+  ];
 }
 
-function resolveCoordColor(color: string | undefined, fallback: string): string {
-  if (color === 'white') return '#ffffff';
-  if (color === 'black') return '#000000';
-  return safeColor(color, fallback);
+function boardSquares(
+  layout: DiagramLayout,
+  light: string,
+  dark: string,
+  hatched: boolean
+): string[] {
+  const { boardX, boardY, size, squareSize, outline } = layout;
+  const board = [
+    `<rect x="${boardX - outline}" y="${boardY - outline}" width="${size + outline * 2}" height="${size + outline * 2}" fill="#000000"/>`,
+    `<rect x="${boardX}" y="${boardY}" width="${size}" height="${size}" fill="${light}"/>`
+  ];
+  const darkSquares: string[] = [];
+  for (let row = 0; row < 8; row++)
+    for (let col = 1 - (row % 2); col < 8; col += 2) {
+      const { x, y } = squareOrigin(layout, row, col);
+      darkSquares.push(
+        `<rect x="${x}" y="${y}" width="${squareSize}" height="${squareSize}"`
+      );
+    }
+  if (!hatched)
+    return [...board, ...darkSquares.map((rect) => `${rect} fill="${dark}"/>`)];
+  return [
+    ...board,
+    `<clipPath id="cv-hatch">${darkSquares.map((rect) => `${rect}/>`).join('')}</clipPath>`,
+    `<path clip-path="url(#cv-hatch)" d="${hatchBoardPath(boardX, boardY, squareSize)}" stroke="${dark}" stroke-width="${hatchLineWidth(squareSize)}" fill="none"/>`
+  ];
+}
+
+function boardPieces(
+  layout: DiagramLayout,
+  fen: string,
+  hatched: boolean
+): string[] {
+  const { squareSize } = layout;
+  return parseFEN(fen).flatMap((rank, row) =>
+    rank.flatMap((piece, col) => {
+      const svg = piece && getPieceSVG(piece);
+      if (!svg) return [];
+      const { x, y } = squareOrigin(layout, row, col);
+      const shape = svg.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
+      const halo =
+        hatched && (row + col) % 2 === 1
+          ? `<g class="cv-halo">${shape}</g>`
+          : '';
+      return `<svg x="${x}" y="${y}" width="${squareSize}" height="${squareSize}" viewBox="0 0 ${PIECE_VIEWBOX} ${PIECE_VIEWBOX}">${halo}${shape}</svg>`;
+    })
+  );
 }
 
 export function generateDiagram(options: DiagramOptions): string {
-  const {
-    fen,
-    size = 400,
-    showCoords = false,
-    flipped = false,
-    showFrame = false,
-    label = 'Chess position',
-    coordStyle = 'border',
-    squarePattern = 'solid',
-  } = options;
-  const hatched = squarePattern === 'hatched';
-
-  const lightSquare = safeColor(options.lightSquare, '#f0d9b5');
-  const darkSquare = safeColor(options.darkSquare, '#b58863');
-  const coordColor = resolveCoordColor(options.coordColor, '#000000');
-  const showInnerCoords = showCoords && coordStyle === 'inner';
-  const showBorderCoords = showCoords && coordStyle !== 'inner';
-
-  const board: BoardMatrix = parseFEN(fen);
-
-  const COORD_RATIO = 0.05;
-  const coordBorder = showBorderCoords ? Math.round(Math.max(18, size * COORD_RATIO)) : 0;
-  const frameThickness = showFrame ? Math.max(2, Math.round(size * 0.003)) : 0;
-  const framePadding = showFrame ? frameThickness * 2 : 0;
-
-  const outline = boardOutlineWidth(size);
-
-  const totalWidth = coordBorder + size + outline * 2 + framePadding;
-  const totalHeight = size + coordBorder + outline * 2 + framePadding;
-  const boardX = coordBorder + outline + (showFrame ? frameThickness : 0);
-  const boardY = outline + (showFrame ? frameThickness : 0);
-  const squareSize = size / 8;
-
-  const parts: string[] = [];
-
-  parts.push(
-    `<svg xmlns="http://www.w3.org/2000/svg" ` +
-    `viewBox="0 0 ${totalWidth} ${totalHeight}" ` +
-    `width="${totalWidth}" height="${totalHeight}" ` +
-    `role="img" aria-label="${escapeXml(label)}">`
-  );
-  parts.push(`<title>${escapeXml(label)}</title>`);
-  if (hatched) {
-    parts.push(
-      `<defs>${pieceHaloStyleSVG('cv-halo', pieceHaloRadius(PIECE_VIEWBOX), PIECE_STROKE, escapeXml(lightSquare))}</defs>`
-    );
-  }
-
-  if (showFrame) {
-    const f = frameThickness;
-    parts.push(
-      `<rect x="0" y="0" width="${totalWidth}" height="${f}" fill="#333333"/>`,
-      `<rect x="0" y="${totalHeight - f}" width="${totalWidth}" height="${f}" fill="#333333"/>`,
-      `<rect x="0" y="0" width="${f}" height="${totalHeight}" fill="#333333"/>`,
-      `<rect x="${totalWidth - f}" y="0" width="${f}" height="${totalHeight}" fill="#333333"/>`
-    );
-  }
-
-  parts.push(
-    `<rect x="${boardX - outline}" y="${boardY - outline}" ` +
-    `width="${size + outline * 2}" height="${size + outline * 2}" fill="#000000"/>`
-  );
-
-  parts.push(
-    `<rect x="${boardX}" y="${boardY}" width="${size}" height="${size}" fill="${escapeXml(lightSquare)}"/>`
-  );
-
-  const darkSquares: string[] = [];
-  for (let row = 0; row < 8; row++) {
-    for (let col = 0; col < 8; col++) {
-      if ((row + col) % 2 === 0) continue;
-      const x = boardX + (flipped ? 7 - col : col) * squareSize;
-      const y = boardY + (flipped ? 7 - row : row) * squareSize;
-      darkSquares.push(`<rect x="${x}" y="${y}" width="${squareSize}" height="${squareSize}"`);
-    }
-  }
-  if (hatched) {
-    parts.push(
-      `<clipPath id="cv-hatch">${darkSquares.map((rect) => `${rect}/>`).join('')}</clipPath>`,
-      `<path clip-path="url(#cv-hatch)" d="${hatchBoardPath(boardX, boardY, squareSize)}" ` +
-      `stroke="${escapeXml(darkSquare)}" stroke-width="${hatchLineWidth(squareSize)}" fill="none"/>`
-    );
-  } else {
-    parts.push(...darkSquares.map((rect) => `${rect} fill="${escapeXml(darkSquare)}"/>`));
-  }
-
-  const annotations = options.annotations ? sanitizeAnnotations(options.annotations) : null;
-
-  const squareToPixel = (square: string): { x: number; y: number } | null => {
-    const file = square.charCodeAt(0) - 97;
-    const rank = parseInt(square[1] ?? '', 10);
-    if (file < 0 || file > 7 || isNaN(rank) || rank < 1 || rank > 8) return null;
-    const row = 8 - rank;
-    const col = file;
-    const visRow = flipped ? 7 - row : row;
-    const visCol = flipped ? 7 - col : col;
-    return { x: boardX + visCol * squareSize, y: boardY + visRow * squareSize };
+  const { fen, size = 400, showCoords = false, coordStyle = 'border' } = options;
+  const hatched = options.squarePattern === 'hatched';
+  const inner = coordStyle === 'inner';
+  const light = safeColor(options.lightSquare, '#f0d9b5');
+  const dark = safeColor(options.darkSquare, '#b58863');
+  const label = escapeXml(options.label ?? 'Chess position');
+  const layout = diagramLayout(size, {
+    flipped: options.flipped ?? false,
+    borderCoords: showCoords && !inner,
+    framed: options.showFrame ?? false
+  });
+  const { width, height, squareSize } = layout;
+  const marks = options.annotations && sanitizeAnnotations(options.annotations);
+  const toPixel = (square: string) => {
+    const indices = squareToIndices(square);
+    return indices && squareOrigin(layout, ...indices);
   };
 
-  if (annotations?.highlights) {
-    parts.push(renderHighlightsSVG(annotations.highlights, squareToPixel, squareSize));
-  }
-
-  if (annotations?.check) {
-    parts.push(renderCheckIndicatorSVG(annotations.check, squareToPixel, squareSize));
-  }
-
-  for (let row = 0; row < 8; row++) {
-    for (let col = 0; col < 8; col++) {
-      const fenPiece = board[row]?.[col];
-      if (!fenPiece) continue;
-
-      const pieceSvg = getPieceSVG(fenPiece);
-      if (!pieceSvg) continue;
-
-      const visRow = flipped ? 7 - row : row;
-      const visCol = flipped ? 7 - col : col;
-      const x = boardX + visCol * squareSize;
-      const y = boardY + visRow * squareSize;
-
-      const innerContent = pieceSvg
-        .replace(/^<svg[^>]*>/, '')
-        .replace(/<\/svg>$/, '');
-
-      const onHatch = hatched && (row + col) % 2 === 1;
-      parts.push(
-        `<svg x="${x}" y="${y}" width="${squareSize}" height="${squareSize}" viewBox="0 0 ${PIECE_VIEWBOX} ${PIECE_VIEWBOX}">` +
-        (onHatch ? `<g class="cv-halo">${innerContent}</g>${innerContent}` : innerContent) +
-        `</svg>`
-      );
-    }
-  }
-
-  if (annotations?.arrows) {
-    parts.push(renderArrowsSVG(annotations.arrows, squareToPixel, squareSize));
-  }
-
-  if (showBorderCoords) {
-    const files = flipped
-      ? ['h','g','f','e','d','c','b','a']
-      : ['a','b','c','d','e','f','g','h'];
-    const ranks = flipped
-      ? ['1','2','3','4','5','6','7','8']
-      : ['8','7','6','5','4','3','2','1'];
-
-    const fontSize = Math.round(Math.max(10, coordBorder * 0.72));
-    const fontFamily = "'Inter', system-ui, sans-serif";
-    const textAttrs = `font-family="${escapeXml(fontFamily)}" font-size="${fontSize}" font-weight="600" fill="${escapeXml(coordColor)}" text-anchor="middle"`;
-
-    for (let col = 0; col < 8; col++) {
-      const x = boardX + col * squareSize + squareSize / 2;
-      const y = boardY + size + outline + coordBorder * 0.7;
-      parts.push(`<text x="${x}" y="${y}" ${textAttrs}>${files[col]}</text>`);
-    }
-
-    for (let row = 0; row < 8; row++) {
-      const frameOffset = showFrame ? frameThickness : 0;
-      const x = frameOffset + coordBorder * 0.5;
-      const y = boardY + row * squareSize + squareSize / 2 + fontSize * 0.35;
-      parts.push(`<text x="${x}" y="${y}" ${textAttrs}>${ranks[row]}</text>`);
-    }
-  }
-
-  if (showInnerCoords) {
-    const files = flipped
-      ? ['h','g','f','e','d','c','b','a']
-      : ['a','b','c','d','e','f','g','h'];
-    const ranks = flipped
-      ? ['1','2','3','4','5','6','7','8']
-      : ['8','7','6','5','4','3','2','1'];
-
-    const fontSize = Math.round(Math.max(8, squareSize * 0.18));
-    const fontFamily = "'Inter', system-ui, sans-serif";
-    const pad = fontSize * 0.5;
-
-    // files sit along the bottom row, ranks go down the left column
-    for (let col = 0; col < 8; col++) {
-      const color = hatched || (7 + col) % 2 !== 0 ? darkSquare : lightSquare;
-      const x = boardX + col * squareSize + pad;
-      const y = boardY + size - pad;
-      parts.push(
-        `<text x="${x}" y="${y}" font-family="${escapeXml(fontFamily)}" font-size="${fontSize}" ` +
-        `font-weight="700" fill="${escapeXml(color)}" text-anchor="start">${files[col]}</text>`
-      );
-    }
-
-    for (let row = 0; row < 8; row++) {
-      const color = hatched || row % 2 !== 0 ? darkSquare : lightSquare;
-      const x = boardX + squareSize - pad;
-      const y = boardY + row * squareSize + pad + fontSize * 0.7;
-      parts.push(
-        `<text x="${x}" y="${y}" font-family="${escapeXml(fontFamily)}" font-size="${fontSize}" ` +
-        `font-weight="700" fill="${escapeXml(color)}" text-anchor="end">${ranks[row]}</text>`
-      );
-    }
-  }
-
+  const parts = [
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${label}">`,
+    `<title>${label}</title>`
+  ];
+  if (hatched)
+    parts.push(
+      `<defs>${pieceHaloStyleSVG('cv-halo', pieceHaloRadius(PIECE_VIEWBOX), PIECE_STROKE, light)}</defs>`
+    );
+  parts.push(
+    ...frameRects(layout),
+    ...boardSquares(layout, light, dark, hatched)
+  );
+  if (marks?.highlights)
+    parts.push(renderHighlightsSVG(marks.highlights, toPixel, squareSize));
+  if (marks?.check)
+    parts.push(renderCheckIndicatorSVG(marks.check, toPixel, squareSize));
+  parts.push(...boardPieces(layout, fen, hatched));
+  if (marks?.arrows)
+    parts.push(renderArrowsSVG(marks.arrows, toPixel, squareSize));
+  if (showCoords)
+    parts.push(
+      ...(inner
+        ? innerLabels(layout, { light, dark, hatched })
+        : borderLabels(
+            layout,
+            NAMED_COORD_COLORS.get(options.coordColor ?? '') ??
+              safeColor(options.coordColor, '#000000')
+          ))
+    );
   parts.push('</svg>');
   return parts.join('\n');
 }

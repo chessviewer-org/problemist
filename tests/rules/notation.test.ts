@@ -1,30 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { parseFEN } from '../../src/fairy/position.ts';
-import { positionProblem } from '../../src/rules/legality.ts';
-import {
-  legalMoves,
-  parseUciMove,
-  play,
-  positionFromFen,
-  sanMove,
-  type Position,
-} from '../../src/rules/moves.ts';
-import {
-  boardMove,
-  checkedPosition,
-  flipTurn,
-  isOrthodoxBoard,
-  moveDestinations,
-  mustAnswerCheck,
-  positionFen,
-} from '../../src/rules/position.ts';
-import { orthodoxMoveAnimation } from '../../src/rules/animation.ts';
-import { directMoveAnimation } from '../../src/rules/motion.ts';
-
-const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-const at = (fen: string): Position => positionFromFen(parseFEN(fen), fen);
+import { mustAnswerCheck, positionFen } from '../../src/rules/board-moves.ts';
+import type { Position } from '../../src/rules/chess-position.ts';
+import { legalMoves } from '../../src/rules/legal-moves.ts';
+import { parseUciMove, sanMove } from '../../src/rules/move-notation.ts';
+import { play } from '../../src/rules/play.ts';
+import { at, START } from './support.ts';
 
 function san(fen: string, uci: string): string {
   const position = at(fen);
@@ -114,88 +96,5 @@ describe('making moves', () => {
     assert.equal(legalMoves(at('7k/5Q2/6K1/8/8/8/8/8 b - - 0 1')).length, 0);
     assert.equal(mustAnswerCheck('4k3/8/8/8/8/8/8/R3K2R b - - 0 1'), false);
     assert.equal(mustAnswerCheck('R3k3/8/8/8/8/8/8/4K3 b - - 0 1'), true);
-  });
-});
-
-describe('position checks', () => {
-  test('each kind of illegal position is named', () => {
-    const problem = (fen: string, hypothetical = false) =>
-      positionProblem(at(fen), hypothetical);
-    assert.equal(problem(START), null);
-    assert.equal(problem('8/8/8/8/8/8/8/4K3 w - - 0 1'), 'Each side needs exactly one king.');
-    assert.equal(problem('4k3/pppppppp/p7/8/8/8/8/4K3 w - - 0 1'), 'A side cannot have more than eight pawns.');
-    assert.equal(problem('4k3/8/8/8/8/8/QQQQQQQQ/QQQQK3 w - - 0 1'), 'There are more pieces than the pawns could have promoted into.');
-    assert.equal(problem('P3k3/8/8/8/8/8/8/4K3 w - - 0 1'), 'Pawns cannot stand on the first or last rank.');
-    assert.equal(problem('8/8/8/3kK3/8/8/8/8 w - - 0 1'), 'The kings cannot stand next to each other.');
-    assert.equal(problem('4k3/8/8/8/8/8/8/4R1K1 w - - 0 1'), 'Black is in check but it is not their move.');
-    assert.equal(problem(START.replace(' w ', ' b ')), 'This is the starting position, so White must be to move.');
-    assert.equal(problem(START.replace(' w ', ' b '), true), null);
-  });
-
-  test('checkedPosition throws with the named problem', () => {
-    assert.throws(
-      () => checkedPosition(parseFEN('8/8/8/8/8/8/8/8'), '8/8/8/8/8/8/8/8 w - - 0 1'),
-      { message: 'Not a legal position. Each side needs exactly one king.' },
-    );
-    assert.equal(checkedPosition(parseFEN(START), START).turn, 'w');
-  });
-
-  test('flipTurn swaps the side to move and clears en passant', () => {
-    assert.equal(flipTurn('4k3/8/8/8/4P3/8/8/4K3 b - e3 0 1'), '4k3/8/8/8/4P3/8/8/4K3 w - - 0 1');
-    assert.equal(flipTurn('8/8/8/8/8/8/8/8'), '8/8/8/8/8/8/8/8 b - - 0 1');
-  });
-
-  test('orthodox boards contain only standard pieces', () => {
-    assert.equal(isOrthodoxBoard(parseFEN(START)), true);
-    const board = parseFEN(START);
-    board[4]![4] = 'w@G';
-    assert.equal(isOrthodoxBoard(board), false);
-  });
-});
-
-describe('editor moves', () => {
-  test('a legal drag returns notation, the next board and a castling animation', () => {
-    const fen = 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1';
-    const result = boardMove(fen, parseFEN(fen), [7, 4], [7, 6]);
-    assert.ok(result && result !== 'free');
-    assert.equal(result.text, 'O-O');
-    assert.equal(result.fenMetadata, 'b kq - 1 1');
-    assert.deepEqual(
-      result.animation.motions.map(({ piece, path }) => [piece, path]),
-      [['K', [60, 62]], ['R', [63, 61]]],
-    );
-  });
-
-  test('promotion defaults to a queen, illegal drags return null and conditions free the board', () => {
-    const fen = '8/P6k/8/8/8/8/8/K7 w - - 0 1';
-    const result = boardMove(fen, parseFEN(fen), [1, 0], [0, 0]);
-    assert.ok(result && result !== 'free');
-    assert.equal(result.text, 'a8=Q');
-    assert.equal(boardMove(fen, parseFEN(fen), [7, 0], [5, 0]), null);
-    assert.equal(boardMove(fen, parseFEN(fen), [3, 3], [4, 4]), 'free');
-  });
-
-  test('destinations list the legal targets of one piece', () => {
-    assert.deepEqual(
-      moveDestinations(parseFEN(START), START, 7, 6).map(({ to }) => to),
-      [[5, 5], [5, 7]],
-    );
-  });
-
-  test('animations remove captured pieces, including the en passant victim', () => {
-    const position = at('4k3/8/8/2Pp4/8/8/8/4K3 w - d6 0 1');
-    const move = parseUciMove(position, 'c5d6');
-    assert.ok(move);
-    assert.deepEqual(orthodoxMoveAnimation(position, move).motions, [
-      { id: 1, piece: 'p', path: [27], removed: true },
-      { id: 2, piece: 'P', path: [26, 19], removed: false },
-    ]);
-    const board = parseFEN(START);
-    assert.equal(directMoveAnimation(board, [6, 4], [6, 4]), null);
-    assert.equal(directMoveAnimation(board, [4, 4], [3, 4]), null);
-    assert.deepEqual(directMoveAnimation(board, [7, 3], [1, 3])?.motions, [
-      { id: 1, piece: 'p', path: [11], removed: true },
-      { id: 2, piece: 'Q', path: [59, 11], removed: false },
-    ]);
   });
 });

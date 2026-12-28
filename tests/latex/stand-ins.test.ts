@@ -1,10 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { fairyDiagramPieces } from '../../src/latex/fairy.ts';
-import { standInBoard, standInCell, standInGlyphs } from '../../src/latex/stand-ins.ts';
 import { namedCell } from '../../src/fairy/cells.ts';
 import { fairyCode } from '../../src/fairy/pieces.ts';
+import { fairyDiagramPieces } from '../../src/latex/fairy.ts';
+import {
+  standInBoard,
+  standInCell,
+  standInGlyphs
+} from '../../src/latex/stand-ins.ts';
 
 const GLYPH = /^[KQRBNP](?:90|180|270)$/;
 

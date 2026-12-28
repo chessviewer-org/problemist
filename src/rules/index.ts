@@ -1,28 +1,31 @@
 export {
-  inCheck,
-  legalMoves,
-  parseUciMove,
-  play,
-  positionFromFen,
-  sanMove,
-  squareName,
-  type Move,
-  type Position,
-} from './moves.ts';
-export type { Color } from './pieces.ts';
+  type BoardCell,
+  type ChessBoard,
+  isChessBoard
+} from '../core/types.ts';
+export { orthodoxMoveAnimation } from './animation.ts';
+export { inCheck } from './attacks.ts';
 export {
   boardMove,
-  checkedPosition,
   flipTurn,
-  isOrthodoxBoard,
   moveDestinations,
   mustAnswerCheck,
   positionFen,
-} from './position.ts';
-export { orthodoxMoveAnimation } from './animation.ts';
+  readPosition
+} from './board-moves.ts';
 export {
-  directMoveAnimation,
+  type Move,
+  type Position,
+  positionFromFen,
+  squareName
+} from './chess-position.ts';
+export { legalMoves } from './legal-moves.ts';
+export { checkedPosition, isOrthodoxBoard } from './legality.ts';
+export {
   type BoardAnimation,
-  type PieceMotion,
+  directMoveAnimation,
+  type PieceMotion
 } from './motion.ts';
-export { isChessBoard, type BoardCell, type ChessBoard } from '../core/types.ts';
+export { parseUciMove, sanMove } from './move-notation.ts';
+export type { Color } from './pieces.ts';
+export { play } from './play.ts';

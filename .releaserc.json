@@ -39,13 +39,7 @@
       "npmPublish": true,
       "pkgRoot": "."
     }],
-    ["@semantic-release/github", {
-      "assets": [
-        { "path": "dist/index.js",   "label": "ESM bundle" },
-        { "path": "dist/index.cjs",  "label": "CJS bundle" },
-        { "path": "dist/index.d.ts", "label": "TypeScript types" }
-      ]
-    }],
+    "@semantic-release/github",
     ["@semantic-release/git", {
       "assets": ["CHANGELOG.md", "package.json"],
       "message": "chore(release): ${nextRelease.version} [skip ci]\n\n${nextRelease.notes}"
