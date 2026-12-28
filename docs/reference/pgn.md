@@ -1,6 +1,6 @@
 # PGN games
 
-`problemist/pgn` reads standard chess games with headers, comments, annotations and variations. The rules engine replays every move, so a parsed game contains only legal moves.
+`problemist/pgn` reads standard chess games with headers, comments, annotations and variations. The rules engine replays every move, so a parsed game contains only legal moves. See [Reading PGN](../guides/reading-pgn.md) for a step-by-step introduction.
 
 ## Example
 

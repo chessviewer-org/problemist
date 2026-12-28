@@ -1,6 +1,6 @@
 # Popeye problems
 
-`problemist/popeye` reads, writes, checks and translates [Popeye](https://github.com/thomas-maeder/popeye) problems, and connects a program to the solver. It follows Popeye 4.103 (`POPEYE_VERSION`). The solver itself is not included.
+`problemist/popeye` reads, writes, checks and translates [Popeye](https://github.com/thomas-maeder/popeye) problems, and connects a program to the solver. It follows Popeye 4.103 (`POPEYE_VERSION`). The solver itself is not included. See [Popeye problems](../guides/popeye-problems.md) for a step-by-step introduction.
 
 ## Example
 

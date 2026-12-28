@@ -16,6 +16,26 @@ const svg = generateDiagram({
 });
 ```
 
+The result is plain text. In Node.js, save it with `writeFileSync('board.svg', svg)`. In a page,
+set it as `innerHTML`, or use it as an image through a `Blob` URL.
+
+## Highlights, arrows and checks
+
+```ts
+import { generateDiagram } from 'problemist';
+
+const svg = generateDiagram({
+  fen: '8/2K5/8/8/8/8/7Q/2N1k3',
+  annotations: {
+    highlights: [{ square: 'e2', style: 'ring', color: '#15781b' }],
+    arrows: [{ from: 'h2', to: 'e2' }],
+    check: { square: 'e1', type: 'check' },
+  },
+});
+```
+
+Invalid squares and colours are left out, so user input cannot break the image.
+
 ## Theming
 
 Use a built-in theme instead of picking colours by hand:
@@ -69,6 +89,21 @@ const svg = generateDiagram({
 ```
 
 Pieces on hatched squares get a light outline, so they stay readable.
+
+## Accessibility
+
+`label` becomes the title and accessible name of the image. `describeBoardPosition` writes the
+position in words, for a text next to the board:
+
+```ts
+import { describeBoardPosition, generateDiagram, parseFEN } from 'problemist';
+
+const fen = '8/2K5/8/8/8/8/2Q5/2N2k2';
+const svg = generateDiagram({ fen, label: 'Mate in two' });
+// → …Mate in two…
+
+describeBoardPosition(parseFEN(fen)); // → 'White: white king c7, white queen c2, white knight c1. Black: black king f1'
+```
 
 ## Tips
 
