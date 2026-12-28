@@ -1,26 +1,26 @@
-import { FAIRY_ATTRIBUTES, FAIRY_WALKS } from '../../fairy/catalogue.ts';
+import { FAIRY_ATTRIBUTES } from '../../fairy/attributes.ts';
+import { FAIRY_WALKS } from '../../fairy/catalogue.ts';
 import {
   POPEYE_BEGIN,
   POPEYE_COLOURS,
   POPEYE_COMMAND_WORDS,
   POPEYE_CONDITION_TABLE,
-  POPEYE_CONDITION_VARIANTS,
   POPEYE_EXTRA_CONDITIONS,
   POPEYE_OPTION_TABLE,
   POPEYE_PROBLEM_END,
   POPEYE_TWIN_END,
   POPEYE_TWINNINGS
-} from '../language.ts';
-import {
-  POPEYE_FOREIGN_TABLES,
-  type PopeyeForeignLanguage,
-  type PopeyeLanguageTables
-} from './languages/index.ts';
+} from '../vocabulary/tables.ts';
+import { POPEYE_CONDITION_VARIANTS } from '../vocabulary/variants.ts';
+import { POPEYE_FOREIGN_TABLES } from './languages/foreign.ts';
+import type {
+  PopeyeForeignLanguage,
+  PopeyeLanguageTables
+} from './languages/tables.ts';
 
 export type PopeyeLanguage = 'en' | PopeyeForeignLanguage;
 export type CommandGroup = 'commands' | 'problemEnd' | 'twinEnd';
 export type VariantKind = keyof typeof POPEYE_CONDITION_VARIANTS;
-export type { PopeyeLanguageTables };
 
 export const ENGLISH: PopeyeLanguageTables = {
   begin: POPEYE_BEGIN[0],

@@ -1,11 +1,30 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { MAX_FEN_LENGTH, STARTING_FEN } from '../../src/index.ts';
-import { baseCells, boardToFEN, cellName, positionPieceCounts, symbolCell } from '../../src/fairy/board-cells.ts';
+import { STARTING_FEN } from '../../src/core/constants.ts';
+import {
+  baseCells,
+  boardToFEN,
+  cellName,
+  positionPieceCounts,
+  symbolCell
+} from '../../src/fairy/board-cells.ts';
 import { namedCell, parseNamedCell } from '../../src/fairy/cells.ts';
 import { fairyDiscSVG, fairyLetterSVG } from '../../src/fairy/glyphs.ts';
-import { FAIRY_COLORS, FAIRY_PIECE_TYPES, FAIRY_ROTATIONS } from '../../src/fairy/pieces.ts';
-import { isFairyFEN, MAX_FFEN_LENGTH, MAX_POSITION_LENGTH, normalizePositionFEN, parseFEN, validateFEN, validateFENDetailed } from '../../src/position/notation.ts';
+import {
+  FAIRY_COLORS,
+  FAIRY_PIECE_TYPES,
+  FAIRY_ROTATIONS
+} from '../../src/fairy/pieces.ts';
+import { MAX_FEN_LENGTH } from '../../src/fen/parse.ts';
+import {
+  isFairyFEN,
+  MAX_FFEN_LENGTH,
+  MAX_POSITION_LENGTH,
+  normalizePositionFEN,
+  parseFEN,
+  validateFEN,
+  validateFENDetailed
+} from '../../src/position/notation.ts';
 
 describe('Fairy FEN', () => {
   const emptyBoard = () =>

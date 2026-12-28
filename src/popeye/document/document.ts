@@ -1,12 +1,11 @@
+import { hasPrefix, uniquePrefix } from '../../core/prefix.ts';
+import type { ChessBoard } from '../../core/types.ts';
+import { popeyeLanguage, type PopeyeLanguage } from '../translation/tables.ts';
 import {
   POPEYE_COMMAND_WORDS,
   POPEYE_PROBLEM_END,
-  POPEYE_TWIN_END,
-  popeyeLookup
-} from '../language.ts';
-import { type PopeyeLanguage, popeyeLanguage } from '../translation/index.ts';
-import { hasPrefix } from '../../core/prefix.ts';
-import type { ChessBoard } from '../../core/types.ts';
+  POPEYE_TWIN_END
+} from '../vocabulary/tables.ts';
 
 export interface PopeyeCommand {
   keyword: string;
@@ -26,9 +25,9 @@ export const DEFAULT_FEN_METADATA = 'w - - 0 1';
 
 export function popeyeCommand(token: string): string | null {
   const resolved = hasPrefix(POPEYE_COMMAND_WORDS, token)
-    ? popeyeLookup(POPEYE_COMMAND_WORDS, token)
-    : (popeyeLookup(POPEYE_PROBLEM_END, token) ??
-      popeyeLookup(POPEYE_TWIN_END, token));
+    ? uniquePrefix(POPEYE_COMMAND_WORDS, token)
+    : (uniquePrefix(POPEYE_PROBLEM_END, token) ??
+      uniquePrefix(POPEYE_TWIN_END, token));
   return resolved?.toLowerCase() ?? null;
 }
 

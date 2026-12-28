@@ -1,10 +1,36 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { applyDragMove, applyDragRemove, applyPaletteDrop, pointToSquare, resolveClick, squareToPoint } from '../../src/board/interaction.ts';
-import { cloneBoard, countPieces, findKing, flipBoard, getPieceAt, hasBothKings, listPieces, materialBalance, movePiece, removePieceAt, setPieceAt } from '../../src/board/operations.ts';
-import { getCoordinateParams, getSquareBounds, indicesToSquare, isLightSquare, squareToIndices } from '../../src/core/coordinates.ts';
-import { createEmptyBoard, parseFEN } from '../../src/fen/notation.ts';
+import {
+  applyDragMove,
+  applyDragRemove,
+  applyPaletteDrop,
+  pointToSquare,
+  resolveClick,
+  squareToPoint
+} from '../../src/board/interaction.ts';
+import {
+  cloneBoard,
+  countPieces,
+  findKing,
+  flipBoard,
+  getPieceAt,
+  hasBothKings,
+  listPieces,
+  materialBalance,
+  movePiece,
+  removePieceAt,
+  setPieceAt
+} from '../../src/board/operations.ts';
+import {
+  getCoordinateParams,
+  getSquareBounds,
+  indicesToSquare,
+  isLightSquare,
+  squareToIndices
+} from '../../src/core/coordinates.ts';
+import { createEmptyBoard } from '../../src/fen/board.ts';
+import { parseFEN } from '../../src/fen/parse.ts';
 
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const START_POS = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';

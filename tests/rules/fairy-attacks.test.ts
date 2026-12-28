@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { gridOf, isAttacked, squareIndex } from '../../src/rules/attacks.ts';
-import { legalMoves, positionFromFen, squareName } from '../../src/rules/moves.ts';
 import type { ChessBoard } from '../../src/core/types.ts';
+import { gridOf, isAttacked, squareIndex } from '../../src/rules/attacks.ts';
+import { positionFromFen, squareName } from '../../src/rules/chess-position.ts';
+import { legalMoves } from '../../src/rules/legal-moves.ts';
 
 function board(cells: Record<string, string>): ChessBoard {
   const grid: ChessBoard = Array.from({ length: 8 }, () => Array<string>(8).fill(''));

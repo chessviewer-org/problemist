@@ -1,3 +1,4 @@
+import type { BoardCell } from '../core/types.ts';
 import { parseCellCode } from '../fairy/board-cells.ts';
 import { FAIRY_WALKS } from '../fairy/catalogue.ts';
 import { parseNamedCell } from '../fairy/cells.ts';
@@ -6,13 +7,14 @@ import {
   type FairyPieceType,
   type FairyRotation
 } from '../fairy/pieces.ts';
-import type { BoardCell } from '../core/types.ts';
 
 const FAMOUS = ['Q180', 'N180'];
+
 const GLYPH_USE = new Map<string, number>();
 for (const walk of FAIRY_WALKS)
   if (walk.glyph)
     GLYPH_USE.set(walk.glyph, (GLYPH_USE.get(walk.glyph) ?? 0) + 1);
+
 const STAND_INS = [
   ...['K', 'Q', 'R', 'B', 'N', 'P']
     .flatMap((type) => ['90', '180', '270'].map((turn) => type + turn))
@@ -20,6 +22,7 @@ const STAND_INS = [
     .sort((a, b) => (GLYPH_USE.get(a) ?? 0) - (GLYPH_USE.get(b) ?? 0)),
   ...FAMOUS
 ];
+
 export function standInGlyphs(
   cells: Iterable<BoardCell>,
   remembered: ReadonlyMap<string, string> = new Map()

@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
+import { generateBoardLatex } from '../../src/latex/board.ts';
 import {
-  LATEX_BOARD_SIZES,
+  isLatexPackage,
   LATEX_BOARD_SIZE_PT,
-  LATEX_PACKAGES,
+  LATEX_BOARD_SIZES,
   LATEX_PACKAGE_META,
-  generateBoardLatex,
-  isLatexPackage
-} from '../../src/latex/board.ts';
+  LATEX_PACKAGES
+} from '../../src/latex/options.ts';
 
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const TACTIC_FEN =

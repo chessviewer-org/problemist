@@ -1,7 +1,6 @@
-import { takesCirceVariants, takesWalks } from '../keywords.ts';
-
+import { takesCirceVariants, takesWalks } from '../vocabulary/keywords.ts';
 import { VARIANT_KINDS } from './tables.ts';
-import type { Translator } from './translator.ts';
+import { Translator } from './translator.ts';
 
 export interface Command {
   keyword: string;

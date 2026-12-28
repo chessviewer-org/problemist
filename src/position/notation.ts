@@ -1,32 +1,33 @@
-import {
-  FENParseError,
-  MAX_FEN_LENGTH,
-  parseFEN as parseStandardFEN,
-  validateFENDetailed as validateStandardFEN,
-  type ValidationResult
-} from '../fen/notation.ts';
-
+import { memoizeString } from '../core/memoize.ts';
+import type { BoardCell, ChessBoard } from '../core/types.ts';
+import { baseCells, boardToFEN } from '../fairy/board-cells.ts';
+import { parseNamedCell } from '../fairy/cells.ts';
 import {
   isCompositionSymbol,
   isTurnSymmetric
 } from '../fairy/composition-symbols.ts';
 import {
+  FENParseError,
+  MAX_FEN_LENGTH,
+  parseFEN as parseStandardFEN
+} from '../fen/parse.ts';
+import {
+  validateFENDetailed as validateStandardFEN,
+  type ValidationResult
+} from '../fen/validate.ts';
+import {
   DEFAULT_FEN_METADATA,
   isPopeye,
   MAX_COMPOSITION_LENGTH,
-  parsePopeye,
-  type PopeyeDocument,
-  serializePopeye
-} from '../popeye/document/index.ts';
-import type { BoardCell, ChessBoard } from '../core/types.ts';
-import { memoizeString } from '../core/memoize.ts';
-
-import { baseCells, boardToFEN } from '../fairy/board-cells.ts';
-import { parseNamedCell } from '../fairy/cells.ts';
+  type PopeyeDocument
+} from '../popeye/document/document.ts';
+import { parsePopeye } from '../popeye/document/parse.ts';
+import { serializePopeye } from '../popeye/document/serialize.ts';
 
 // FFEN adds at most three prefix characters to each of the 64 pieces.
 // The orthodox FEN limit remains owned by the orthodox FEN module.
 export const MAX_FFEN_LENGTH = MAX_FEN_LENGTH + 64 * 3;
+
 export const MAX_POSITION_LENGTH = MAX_COMPOSITION_LENGTH;
 
 /** Joost de Heer's FFEN: '-' = neutral; '*1', '*2', '*3' = clockwise turns.
@@ -117,14 +118,15 @@ export function parseFEN(fen: string): ChessBoard {
 function computeFENValidation(fen: string): ValidationResult {
   try {
     const board = parseFEN(fen);
-    const parts = (
+    const fields = (
       isPopeye(fen) ? `board ${parsePopeye(fen).fenMetadata}` : fen.trim()
     ).split(/\s+/);
-    // Composition diagrams commonly supply only the placement field.
+    const placement = isFairyFEN(fen)
+      ? boardToFEN(baseCells(board))
+      : fields[0];
     const metadata =
-      parts.length === 1 ? ['w', '-', '-', '0', '1'] : parts.slice(1);
-    const standardPlacement = boardToFEN(baseCells(board));
-    return validateStandardFEN([standardPlacement, ...metadata].join(' '));
+      fields.length === 1 ? DEFAULT_FEN_METADATA : fields.slice(1).join(' ');
+    return validateStandardFEN(`${placement} ${metadata}`);
   } catch (error: unknown) {
     return {
       isValid: false,

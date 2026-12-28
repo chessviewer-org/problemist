@@ -1,9 +1,18 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import { parseFEN, positionContext, validateFEN } from '../../src/position/notation.ts';
-import { type ProblemFields, applyProblem, isProblemDirty, problemStatus, readProblem } from '../../src/popeye/problem.ts';
-import { type Move } from '../../src/rules/chess-position.ts';
+import { applyProblem, problemStatus } from '../../src/popeye/problem/apply.ts';
+import {
+  isProblemDirty,
+  type ProblemFields,
+  readProblem
+} from '../../src/popeye/problem/fields.ts';
+import {
+  parseFEN,
+  positionContext,
+  validateFEN
+} from '../../src/position/notation.ts';
+import type { Move } from '../../src/rules/chess-position.ts';
 
 export const FEN_A: string = '8/8/8/3k4/8/4K3/3Q4/8 w - - 0 1';
 

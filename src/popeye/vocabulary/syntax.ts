@@ -6,6 +6,7 @@ import {
 
 const CIRCE =
   'Combine variants: RexInclusive, Mirror, Clone, Parrain, Diametral, Strict, Assassin…';
+
 const REX_INCLUSIVE = 'Optional: RexInclusive';
 const REX_EXCLUSIVE = 'Optional: RexExclusive';
 const SQUARES = 'Squares, e.g. d4e5';

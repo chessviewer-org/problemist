@@ -1,6 +1,6 @@
-import { POPEYE_BEGIN } from '../language.ts';
-import { popeyeLanguage, translatePopeye } from '../translation/index.ts';
-
+import { popeyeLanguage } from '../translation/tables.ts';
+import { translatePopeye } from '../translation/translate.ts';
+import { POPEYE_BEGIN } from '../vocabulary/tables.ts';
 import {
   emptyBoard,
   parseForsyth,
@@ -12,15 +12,17 @@ import {
   DEFAULT_FEN_METADATA,
   isPopeye,
   MAX_COMPOSITION_LENGTH,
-  type PopeyeCommand,
   popeyeCommand,
+  type PopeyeCommand,
   type PopeyeDocument
 } from './document.ts';
 
 const KEYWORDS =
   'BeginProblem|EndProblem|NextProblem|Pieces|Forsyth|Condition|Stipulation|SStipulation|Option|Author|Origin|Title|Remark|Protocol|Award|LaTeXPieces|LaTeX|InitialGameArray|Twin|ZeroPosition';
+
 const SPLIT = new RegExp(`(?=\\b(?:${KEYWORDS})\\b)`, 'i');
 const LEADING = new RegExp(`^(${KEYWORDS})\\b\\s*(.*)$`, 'i');
+
 const LINE_COMMANDS = new Set([
   'remark',
   'author',
@@ -32,6 +34,7 @@ const LINE_COMMANDS = new Set([
   'latexpieces',
   'twin'
 ]);
+
 const CONTINUED_COMMANDS = new Set([
   'pieces',
   'condition',

@@ -1,8 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { physicalSize, readImageDimensions } from '../../src/image/dimensions.ts';
-import { QUALITY_PRESETS, getQualityPreset } from '../../src/image/presets.ts';
+import {
+  physicalSize,
+  readImageDimensions
+} from '../../src/image/dimensions.ts';
+import { getQualityPreset, QUALITY_PRESETS } from '../../src/image/presets.ts';
 
 test('QUALITY_PRESETS: valid structure', () => {
   for (const p of QUALITY_PRESETS) {

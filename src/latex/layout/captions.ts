@@ -1,4 +1,4 @@
-import { pieceCounts } from './core.ts';
+import { pieceCounts } from '../position.ts';
 import type { PreparedPosition } from './prepared.ts';
 
 export interface CaptionOptions {

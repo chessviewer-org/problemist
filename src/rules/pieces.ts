@@ -42,11 +42,13 @@ const leaper = (a: number, b: number): Spec => ({
   ride: [],
   hop: []
 });
+
 const rider = (a: number, b: number): Spec => ({
   leap: [],
   ride: symmetric(a, b),
   hop: []
 });
+
 const joined = (...parts: Spec[]): Spec => ({
   leap: parts.flatMap((part) => part.leap),
   ride: parts.flatMap((part) => part.ride),

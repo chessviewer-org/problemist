@@ -3,26 +3,21 @@ import {
   positionContext,
   serializePosition,
   validateFEN
-} from '../position/notation.ts';
-import { popeyeStipulation } from './document/index.ts';
+} from '../../position/notation.ts';
 import {
   CONDITION_GRAMMAR,
   type KeywordGrammar,
   OPTION_GRAMMAR,
   unknownKeyword
-} from './keywords.ts';
-import { POPEYE_TWINNINGS } from './language.ts';
-
-type Command = { keyword: string; value: string };
-
-export const METADATA_KEYS = [
-  'author',
-  'title',
-  'origin',
-  'remark',
-  'twin'
-] as const;
-export type MetadataKey = (typeof METADATA_KEYS)[number];
+} from '../vocabulary/keywords.ts';
+import { POPEYE_TWINNINGS } from '../vocabulary/tables.ts';
+import {
+  METADATA_KEYS,
+  problemCommands,
+  type ProblemFields,
+  splitLines,
+  ZERO_LINE
+} from './fields.ts';
 
 const DECLARATIONS: ReadonlyArray<
   readonly ['conditions' | 'options', 'condition' | 'option', KeywordGrammar]
@@ -40,14 +35,6 @@ const PROBLEM_KEYWORDS = new Set<string>([
   ...METADATA_KEYS
 ]);
 
-export interface ProblemFields {
-  stipulation: string;
-  structured: boolean;
-  conditions: string;
-  options: string;
-  metadata: Record<MetadataKey, string>;
-}
-
 export interface ProblemError {
   field: 'stipulation' | 'conditions' | 'options' | 'twin' | 'position';
   message: string;
@@ -56,82 +43,6 @@ export interface ProblemError {
 export type ApplyResult =
   | { value: string; error?: undefined }
   | { error: ProblemError };
-
-const commandLines = (commands: Command[], keyword: string) =>
-  commands
-    .filter((command) => command.keyword === keyword)
-    .map((command) => command.value)
-    .join('\n');
-
-const ZERO_LINE = /^zero(?:position)?\s+/i;
-
-const twinLines = (commands: Command[]) =>
-  commands
-    .filter(({ keyword }) => keyword === 'zeroposition' || keyword === 'twin')
-    .map(({ keyword, value }) =>
-      keyword === 'zeroposition' ? `Zero ${value}` : value
-    )
-    .join('\n');
-
-const splitLines = (text: string) =>
-  text
-    .split(/\r?\n/)
-    .map((line) => line.trim())
-    .filter(Boolean);
-
-export function readProblem(commandsKey: string | null): ProblemFields {
-  const commands = JSON.parse(commandsKey ?? '[]') as Command[];
-  const stipulation = popeyeStipulation(commands);
-  return {
-    stipulation: stipulation?.value ?? '',
-    structured: stipulation?.keyword === 'sstipulation',
-    conditions: commandLines(commands, 'condition'),
-    options: commandLines(commands, 'option'),
-    metadata: Object.fromEntries(
-      METADATA_KEYS.map((key) => [
-        key,
-        key === 'twin' ? twinLines(commands) : commandLines(commands, key)
-      ])
-    ) as ProblemFields['metadata']
-  };
-}
-
-function problemCommands(draft: ProblemFields): Command[] {
-  const stipulation = draft.stipulation.trim();
-  return [
-    ...(stipulation
-      ? [
-          {
-            keyword: draft.structured ? 'sstipulation' : 'stipulation',
-            value: stipulation
-          }
-        ]
-      : []),
-    ...splitLines(draft.conditions).map((value) => ({
-      keyword: 'condition',
-      value
-    })),
-    ...splitLines(draft.options).map((value) => ({
-      keyword: 'option',
-      value
-    })),
-    ...METADATA_KEYS.flatMap((keyword) =>
-      splitLines(draft.metadata[keyword]).map((value) => {
-        const zero = keyword === 'twin' && ZERO_LINE.exec(value);
-        return zero
-          ? { keyword: 'zeroposition', value: value.slice(zero[0].length) }
-          : { keyword, value };
-      })
-    )
-  ];
-}
-
-export const isProblemDirty = (a: ProblemFields, b: ProblemFields) =>
-  a.stipulation !== b.stipulation ||
-  a.structured !== b.structured ||
-  a.conditions !== b.conditions ||
-  a.options !== b.options ||
-  METADATA_KEYS.some((key) => a.metadata[key] !== b.metadata[key]);
 
 function unknownTwinning(text: string): string | null {
   for (const line of splitLines(text)) {

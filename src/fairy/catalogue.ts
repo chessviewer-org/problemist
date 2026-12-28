@@ -8,190 +8,178 @@ export interface FairyWalk {
   name: string;
   glyph?: string;
 }
-export const FAIRY_WALKS: readonly FairyWalk[] = [
-  { code: 'DS', name: 'Diagonal Spiral Springer', glyph: 'N270' },
-  { code: 'S1', name: 'Diagonal Spiral Springer (1,1)', glyph: 'N90' },
-  { code: 'S2', name: 'Spiral Springer (2,0)', glyph: 'N90' },
-  { code: 'S3', name: 'Diagonal Spiral Springer (3,3)', glyph: 'N90' },
-  { code: 'S4', name: 'Spiral Springer (4,0)', glyph: 'N90' },
-  { code: 'SS', name: 'Spiral Springer', glyph: 'N90' },
-  { code: '15', name: '1,5-leaper', glyph: 'B180' },
-  { code: '16', name: '1,6-leaper', glyph: 'Q270' },
-  { code: '24', name: '2,4-leaper', glyph: 'N270' },
-  { code: '25', name: '2,5-leaper', glyph: 'B90' },
-  { code: '35', name: '3,5-leaper', glyph: 'N270' },
-  { code: '36', name: '3,6-leaper', glyph: 'N90' },
-  { code: '37', name: '3,7-leaper', glyph: 'B90' },
-  { code: 'AL', name: 'Alfil', glyph: 'B90' },
-  { code: 'AM', name: 'Amazon', glyph: 'Q270' },
-  { code: 'AN', name: 'Antelope', glyph: 'B90' },
-  { code: 'AR', name: 'Archbishop', glyph: 'B180' },
-  { code: 'BP', name: 'Berolina pawn', glyph: 'P180' },
-  { code: 'BS', name: 'Berolina superpawn', glyph: 'P90' },
-  { code: 'B', name: 'Bishop', glyph: 'B' },
-  { code: 'B3', name: 'Bishop bouncer' },
-  { code: 'BE', name: 'Bishop eagle', glyph: 'B270' },
-  { code: 'BH', name: 'Bishop hopper', glyph: 'B180' },
-  { code: 'LB', name: 'Bishop locust' },
-  { code: 'BM', name: 'Bishop moose', glyph: 'B90' },
-  { code: 'BW', name: 'Bishop sparrow', glyph: 'B180' },
-  { code: 'BL', name: 'Bishop-lion', glyph: 'B270' },
-  { code: 'BR', name: 'Bishop/rook hunter', glyph: 'R270' },
-  { code: 'BI', name: 'Bison' },
-  { code: 'BO', name: 'Bob' },
-  { code: 'B1', name: 'Bouncer' },
-  { code: 'BK', name: 'Bouncy knight', glyph: 'N90' },
-  { code: 'BN', name: 'Bouncy nightrider', glyph: 'N90' },
-  { code: 'BT', name: 'Boyscout', glyph: 'B180' },
-  { code: 'CA', name: 'Camel', glyph: 'N270' },
-  { code: 'CR', name: 'Camelrider', glyph: 'R270' },
-  { code: 'CH', name: 'Camelrider hopper', glyph: 'R270' },
-  { code: 'C', name: 'Cardinal', glyph: 'B90' },
-  { code: 'CT', name: 'CAT', glyph: 'B90' },
-  { code: 'CY', name: 'Charybdis' },
-  { code: 'CP', name: 'Chinese pawn', glyph: 'P90' },
-  { code: 'CG', name: 'Contra grasshopper' },
-  { code: 'HC', name: 'ContraHamster' },
-  { code: 'DA', name: 'Dabbaba', glyph: 'R90' },
-  { code: 'DO', name: 'Dolphin' },
-  { code: 'DB', name: 'Doublebishopper', glyph: 'B90' },
-  { code: 'DG', name: 'Doublegrasshopper', glyph: 'R180' },
-  { code: 'DK', name: 'Doublerookhopper', glyph: 'R90' },
-  { code: 'DR', name: 'Dragon', glyph: 'N90' },
-  { code: 'DU', name: 'Dummy', glyph: 'K270' },
-  { code: 'EA', name: 'Eagle', glyph: 'R270' },
-  { code: 'EE', name: 'Eagle equihopper' },
-  { code: 'EN', name: 'Eagle nonstop equihopper' },
-  { code: 'EH', name: 'Edgehog', glyph: 'Q270' },
-  { code: 'ET', name: 'Elephant' },
-  { code: 'EM', name: 'Empress', glyph: 'R180' },
-  { code: 'EQ', name: 'Equihopper', glyph: 'Q90' },
-  { code: 'QE', name: 'Equistopper' },
-  { code: 'EK', name: 'Erlking', glyph: 'R90' },
-  { code: 'FA', name: 'Faro', glyph: 'R270' },
-  { code: 'FR', name: 'Fersrider' },
-  { code: 'FE', name: 'Ferz', glyph: 'B270' },
-  { code: 'F', name: 'Friend' },
-  { code: 'GI', name: 'Giraffe', glyph: 'B270' },
-  { code: 'GT', name: 'Girlscout', glyph: 'R90' },
-  { code: 'GN', name: 'Gnu', glyph: 'B90' },
-  { code: 'GR', name: 'Gnurider', glyph: 'N90' },
-  { code: 'GH', name: 'Gnurider hopper', glyph: 'N270' },
-  { code: 'GL', name: 'Gral' },
-  { code: 'G', name: 'Grasshopper', glyph: 'Q180' },
-  { code: 'G2', name: 'Grasshopper-2' },
-  { code: 'G3', name: 'Grasshopper-3' },
-  { code: 'GF', name: 'Greater leafhopper' },
-  { code: 'GE', name: 'Greater treehopper' },
-  { code: 'GY', name: 'Gryphon', glyph: 'B90' },
-  { code: 'HA', name: 'Hamster', glyph: 'Q90' },
-  { code: 'KA', name: 'Kangaroo', glyph: 'Q270' },
-  { code: 'KL', name: 'Kangaroo lion' },
-  { code: 'KO', name: 'Kao' },
-  { code: 'K', name: 'King', glyph: 'K' },
-  { code: 'KH', name: 'Kinghopper', glyph: 'Q90' },
-  { code: 'S', name: 'Knight', glyph: 'N' },
-  { code: 'KP', name: 'Knight hopper', glyph: 'N90' },
-  { code: 'LH', name: 'Leaf hopper' },
-  { code: 'LE', name: 'Leo', glyph: 'Q90' },
-  { code: 'LI', name: 'Lion', glyph: 'Q270' },
-  { code: 'LO', name: 'Loco', glyph: 'B270' },
-  { code: 'L', name: 'Locust', glyph: 'Q90' },
-  { code: 'MA', name: 'Mao', glyph: 'N90' },
-  { code: 'AH', name: 'Mao hopper', glyph: 'N270' },
-  { code: 'AO', name: 'Maorider', glyph: 'N90' },
-  { code: 'ML', name: 'Maorider lion' },
-  { code: 'MG', name: 'Marguerite' },
-  { code: 'MS', name: 'Marine knight', glyph: 'N90' },
-  { code: 'MP', name: 'Marine pawn', glyph: 'P90' },
-  { code: 'MH', name: 'Marine ship', glyph: 'R90' },
-  { code: 'MO', name: 'Moa', glyph: 'N270' },
-  { code: 'OH', name: 'Moa hopper', glyph: 'N90' },
-  { code: 'OA', name: 'Moarider', glyph: 'N270' },
-  { code: 'MM', name: 'Moarider lion' },
-  { code: 'M', name: 'Moose', glyph: 'Q270' },
-  { code: 'NA', name: 'Nao' },
-  { code: 'ND', name: 'Nereide', glyph: 'B180' },
-  { code: 'N', name: 'Nightrider', glyph: 'N180' },
-  { code: 'NH', name: 'Nightrider hopper', glyph: 'B90' },
-  { code: 'NL', name: 'Nightrider lion' },
-  { code: 'LN', name: 'Nightrider locust' },
-  { code: 'QF', name: 'Non-stop equistopper' },
-  { code: 'NE', name: 'Nonstop equihopper', glyph: 'Q90' },
-  { code: 'OK', name: 'Okapi', glyph: 'B270' },
-  { code: 'OR', name: 'Orix', glyph: 'Q270' },
-  { code: 'NO', name: 'Orix (non-stop)' },
-  { code: 'O', name: 'Orphan', glyph: 'C' },
-  { code: 'PA', name: 'Pao', glyph: 'R270' },
-  { code: 'P', name: 'Pawn', glyph: 'P' },
-  { code: 'PO', name: 'Poseidon', glyph: 'K90' },
-  { code: 'PR', name: 'Princess', glyph: 'B180' },
-  { code: 'Q', name: 'Queen', glyph: 'Q' },
-  { code: 'QQ', name: 'Querquisite' },
-  { code: 'QN', name: 'Quintessence' },
-  { code: 'RT', name: 'Rabbit' },
-  { code: 'RK', name: 'Radial leaper', glyph: 'N90' },
-  { code: 'RA', name: 'Rao', glyph: 'R180' },
-  { code: 'RB', name: 'Reflecting bishop', glyph: 'B270' },
-  { code: 'PP', name: 'Reverse pawn' },
-  { code: 'R', name: 'Rook', glyph: 'R' },
-  { code: 'B2', name: 'Rook bouncer' },
-  { code: 'RE', name: 'Rook eagle', glyph: 'R270' },
-  { code: 'RH', name: 'Rook hopper', glyph: 'R180' },
-  { code: 'LR', name: 'Rook locust' },
-  { code: 'RM', name: 'Rook moose', glyph: 'R90' },
-  { code: 'RW', name: 'Rook sparrow', glyph: 'R180' },
-  { code: 'RL', name: 'Rook-lion', glyph: 'R270' },
-  { code: 'RR', name: 'Rook/bishop hunter', glyph: 'R90' },
-  { code: 'BU', name: 'Root-25-leaper', glyph: 'B180' },
-  { code: 'RF', name: 'Root-50-leaper', glyph: 'R180' },
-  { code: 'RO', name: 'Rose', glyph: 'R90' },
-  { code: 'LS', name: 'Rose locust', glyph: 'N90' },
-  { code: 'RP', name: 'Rose-hopper' },
-  { code: 'RN', name: 'Rose-lion' },
-  { code: 'SA', name: 'Saltador', glyph: 'N270' },
-  { code: 'SC', name: 'Scarabeus' },
-  { code: 'SO', name: 'Scorpion' },
-  { code: 'SE', name: 'Senora', glyph: 'Q270' },
-  { code: 'SH', name: 'Ship', glyph: 'R90' },
-  { code: 'SI', name: 'Sirene', glyph: 'Q270' },
-  { code: 'SK', name: 'Skylla' },
-  { code: 'SW', name: 'Sparrow', glyph: 'N90' },
-  { code: 'SQ', name: 'Squirrel', glyph: 'N90' },
-  { code: 'ST', name: 'Sting', glyph: 'K180' },
-  { code: 'SP', name: 'Superpawn', glyph: 'P270' },
-  { code: 'TH', name: 'Tree hopper' },
-  { code: 'TR', name: 'Triton', glyph: 'R270' },
-  { code: 'UU', name: 'Ubiubi', glyph: 'N90' },
-  { code: 'VA', name: 'Vao', glyph: 'B270' },
-  { code: 'WA', name: 'Waran', glyph: 'R90' },
-  { code: 'WE', name: 'Wazir', glyph: 'R180' },
-  { code: 'WR', name: 'Wazirrider' },
-  { code: 'Z', name: 'Zebra', glyph: 'N90' },
-  { code: 'ZR', name: 'Zebrarider', glyph: 'N90' },
-  { code: 'ZH', name: 'Zebrarider hopper', glyph: 'N90' },
-  { code: 'ZE', name: 'Zebu', glyph: 'N90' }
-];
 
-export const FAIRY_ATTRIBUTES = Object.freeze([
-  'Royal',
-  'Kamikaze',
-  'Paralysing',
-  'Chameleon',
-  'Jigger',
-  'Volage',
-  'Functionary',
-  'HalfNeutral',
-  'HurdleColourChanging',
-  'Protean',
-  'Magic',
-  'Uncapturable',
-  'Patrol',
-  'FrischAuf',
-  'Bul',
-  'Dob',
-  'Anda',
-  'AndaInverse',
-  'AliceA',
-  'AliceB'
-] as const);
+const WALK_LINE = /^(\S+) (.+?)(?: = (\S+))?$/;
+
+function readWalk(line: string): FairyWalk {
+  const [, code = '', name = '', glyph] = WALK_LINE.exec(line.trim()) ?? [];
+  return glyph ? { code, name, glyph } : { code, name };
+}
+
+export const FAIRY_WALKS: readonly FairyWalk[] = `
+  DS Diagonal Spiral Springer = N270
+  S1 Diagonal Spiral Springer (1,1) = N90
+  S2 Spiral Springer (2,0) = N90
+  S3 Diagonal Spiral Springer (3,3) = N90
+  S4 Spiral Springer (4,0) = N90
+  SS Spiral Springer = N90
+  15 1,5-leaper = B180
+  16 1,6-leaper = Q270
+  24 2,4-leaper = N270
+  25 2,5-leaper = B90
+  35 3,5-leaper = N270
+  36 3,6-leaper = N90
+  37 3,7-leaper = B90
+  AL Alfil = B90
+  AM Amazon = Q270
+  AN Antelope = B90
+  AR Archbishop = B180
+  BP Berolina pawn = P180
+  BS Berolina superpawn = P90
+  B Bishop = B
+  B3 Bishop bouncer
+  BE Bishop eagle = B270
+  BH Bishop hopper = B180
+  LB Bishop locust
+  BM Bishop moose = B90
+  BW Bishop sparrow = B180
+  BL Bishop-lion = B270
+  BR Bishop/rook hunter = R270
+  BI Bison
+  BO Bob
+  B1 Bouncer
+  BK Bouncy knight = N90
+  BN Bouncy nightrider = N90
+  BT Boyscout = B180
+  CA Camel = N270
+  CR Camelrider = R270
+  CH Camelrider hopper = R270
+  C Cardinal = B90
+  CT CAT = B90
+  CY Charybdis
+  CP Chinese pawn = P90
+  CG Contra grasshopper
+  HC ContraHamster
+  DA Dabbaba = R90
+  DO Dolphin
+  DB Doublebishopper = B90
+  DG Doublegrasshopper = R180
+  DK Doublerookhopper = R90
+  DR Dragon = N90
+  DU Dummy = K270
+  EA Eagle = R270
+  EE Eagle equihopper
+  EN Eagle nonstop equihopper
+  EH Edgehog = Q270
+  ET Elephant
+  EM Empress = R180
+  EQ Equihopper = Q90
+  QE Equistopper
+  EK Erlking = R90
+  FA Faro = R270
+  FR Fersrider
+  FE Ferz = B270
+  F Friend
+  GI Giraffe = B270
+  GT Girlscout = R90
+  GN Gnu = B90
+  GR Gnurider = N90
+  GH Gnurider hopper = N270
+  GL Gral
+  G Grasshopper = Q180
+  G2 Grasshopper-2
+  G3 Grasshopper-3
+  GF Greater leafhopper
+  GE Greater treehopper
+  GY Gryphon = B90
+  HA Hamster = Q90
+  KA Kangaroo = Q270
+  KL Kangaroo lion
+  KO Kao
+  K King = K
+  KH Kinghopper = Q90
+  S Knight = N
+  KP Knight hopper = N90
+  LH Leaf hopper
+  LE Leo = Q90
+  LI Lion = Q270
+  LO Loco = B270
+  L Locust = Q90
+  MA Mao = N90
+  AH Mao hopper = N270
+  AO Maorider = N90
+  ML Maorider lion
+  MG Marguerite
+  MS Marine knight = N90
+  MP Marine pawn = P90
+  MH Marine ship = R90
+  MO Moa = N270
+  OH Moa hopper = N90
+  OA Moarider = N270
+  MM Moarider lion
+  M Moose = Q270
+  NA Nao
+  ND Nereide = B180
+  N Nightrider = N180
+  NH Nightrider hopper = B90
+  NL Nightrider lion
+  LN Nightrider locust
+  QF Non-stop equistopper
+  NE Nonstop equihopper = Q90
+  OK Okapi = B270
+  OR Orix = Q270
+  NO Orix (non-stop)
+  O Orphan = C
+  PA Pao = R270
+  P Pawn = P
+  PO Poseidon = K90
+  PR Princess = B180
+  Q Queen = Q
+  QQ Querquisite
+  QN Quintessence
+  RT Rabbit
+  RK Radial leaper = N90
+  RA Rao = R180
+  RB Reflecting bishop = B270
+  PP Reverse pawn
+  R Rook = R
+  B2 Rook bouncer
+  RE Rook eagle = R270
+  RH Rook hopper = R180
+  LR Rook locust
+  RM Rook moose = R90
+  RW Rook sparrow = R180
+  RL Rook-lion = R270
+  RR Rook/bishop hunter = R90
+  BU Root-25-leaper = B180
+  RF Root-50-leaper = R180
+  RO Rose = R90
+  LS Rose locust = N90
+  RP Rose-hopper
+  RN Rose-lion
+  SA Saltador = N270
+  SC Scarabeus
+  SO Scorpion
+  SE Senora = Q270
+  SH Ship = R90
+  SI Sirene = Q270
+  SK Skylla
+  SW Sparrow = N90
+  SQ Squirrel = N90
+  ST Sting = K180
+  SP Superpawn = P270
+  TH Tree hopper
+  TR Triton = R270
+  UU Ubiubi = N90
+  VA Vao = B270
+  WA Waran = R90
+  WE Wazir = R180
+  WR Wazirrider
+  Z Zebra = N90
+  ZR Zebrarider = N90
+  ZH Zebrarider hopper = N90
+  ZE Zebu = N90
+`
+  .trim()
+  .split('\n')
+  .map(readWalk);

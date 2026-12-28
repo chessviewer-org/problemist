@@ -2,11 +2,15 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import { STARTING_FEN } from '../../src/core/constants.ts';
-import { validateFEN } from '../../src/position/notation.ts';
 import { buildAnalysisInput } from '../../src/popeye/solver/input.ts';
-import { analysisProblemError, decodePreviewMove, solutionLines } from '../../src/popeye/solver/output.ts';
+import {
+  analysisProblemError,
+  decodePreviewMove,
+  solutionLines
+} from '../../src/popeye/solver/output.ts';
 import { DEFAULT_ANALYSIS_SETTINGS } from '../../src/popeye/solver/settings.ts';
-import { type Move } from '../../src/rules/chess-position.ts';
+import { validateFEN } from '../../src/position/notation.ts';
+import type { Move } from '../../src/rules/chess-position.ts';
 
 describe('Popeye solver input and output', () => {
   const neutral = '7k/5K2/6Q1/8/8/8/-P7/8 w - - 0 1';

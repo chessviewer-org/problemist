@@ -1,19 +1,23 @@
-import { boardToFEN as standardPlacement } from '../fairy/board-cells.ts';
-import { escapeLatex, type LatexPosition } from './core.ts';
-import { generateLatexDocument, type LatexDocumentConfig } from './document.ts';
 import { indicesToSquare } from '../core/coordinates.ts';
-
-import type { CellCode } from '../fairy/board-cells.ts';
-import { baseCells, parseCellCode } from '../fairy/board-cells.ts';
+import {
+  baseCells,
+  boardToFEN as standardPlacement,
+  type CellCode,
+  parseCellCode
+} from '../fairy/board-cells.ts';
 import { parseNamedCell } from '../fairy/cells.ts';
+import { isCompositionSymbol } from '../fairy/composition-symbols.ts';
 import type { CompositionSymbolType } from '../fairy/pieces.ts';
-import { isFairyFEN, parseFEN, positionContext } from '../position/notation.ts';
-import { standInBoard } from './stand-ins.ts';
 import {
   compositionPieces,
   compositionSummary
-} from '../popeye/composition-caption.ts';
-import { isCompositionSymbol } from '../fairy/composition-symbols.ts';
+} from '../popeye/problem/caption.ts';
+import { isFairyFEN, parseFEN, positionContext } from '../position/notation.ts';
+import type { LatexDocumentConfig } from './document-options.ts';
+import { generateLatexDocument } from './document.ts';
+import type { LatexPosition } from './position.ts';
+import { standInBoard } from './stand-ins.ts';
+import { escapeLatex } from './text.ts';
 
 const DIAGRAM_TYPES = {
   K: 'K',
@@ -23,6 +27,7 @@ const DIAGRAM_TYPES = {
   N: 'S',
   P: 'B'
 } as const;
+
 const DIAGRAM_TURNS = { 0: '', 90: 'R', 180: 'U', 270: 'L' } as const;
 
 const MARKER_POINTS: Record<
@@ -34,6 +39,7 @@ const MARKER_POINTS: Record<
   T: '(22.5,37)(36.5,11)(8.5,11)',
   A: '(22.5,6.5)(26.5,15.5)(36.5,14.5)(30.5,22.5)(36.5,30.5)(26.5,29.5)(22.5,38.5)(18.5,29.5)(8.5,30.5)(14.5,22.5)(8.5,14.5)(18.5,15.5)'
 };
+
 const MARKER_HALVES: Record<CompositionSymbolType, string> = {
   C: '\\moveto(22.5,11)\\circlearc{22.5}{22.5}{11.5}{-90}{90}\\closepath\\fillpath',
   X: '\\polygon*(22.5,18.5)(33,8)(37,12)(26.5,22.5)(37,33)(33,37)(22.5,26.5)',

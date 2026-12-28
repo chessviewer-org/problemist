@@ -2,7 +2,12 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import type { ChessBoard } from '../../src/core/types.ts';
-import { legalMoves, type Position, positionFromFen, squareName } from '../../src/rules/moves.ts';
+import {
+  type Position,
+  positionFromFen,
+  squareName
+} from '../../src/rules/chess-position.ts';
+import { legalMoves } from '../../src/rules/legal-moves.ts';
 import { pieceOf } from '../../src/rules/pieces.ts';
 
 function position(cells: Record<string, string>, fields = 'w - - 0 1'): Position {

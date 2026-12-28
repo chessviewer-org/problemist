@@ -1,3 +1,5 @@
+import { FAIRY_WALKS } from '../../../fairy/catalogue.ts';
+
 export type PopeyeForeignLanguage = 'fr' | 'de';
 
 export interface PopeyeLanguageTables {
@@ -18,5 +20,7 @@ export interface PopeyeLanguageTables {
 export const words = (text: string): readonly string[] =>
   Object.freeze(text.trim().split(/\s+/));
 
-export const pairs = (text: string): Readonly<Record<string, string>> =>
-  Object.fromEntries(words(text).map((pair) => pair.split(':')));
+export const walkCodes = (text: string): Readonly<Record<string, string>> =>
+  Object.fromEntries(
+    words(text).map((native, index) => [native, FAIRY_WALKS[index]!.code])
+  );

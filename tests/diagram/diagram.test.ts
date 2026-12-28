@@ -1,14 +1,35 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { isValidHexColor, sanitizeHexColor } from '../../src/core/validation.ts';
-import { isValidArrow, isValidHighlight, renderArrowsSVG, renderCheckIndicatorSVG, renderHighlightsSVG, sanitizeAnnotations } from '../../src/diagram/annotations.ts';
-import { bestTextColor, contrastRatio, hexToRgb, relativeLuminance, rgbToHex } from '../../src/diagram/colors.ts';
+import {
+  isValidHexColor,
+  sanitizeHexColor
+} from '../../src/core/validation.ts';
+import {
+  isValidArrow,
+  isValidHighlight,
+  renderArrowsSVG,
+  renderCheckIndicatorSVG,
+  renderHighlightsSVG,
+  sanitizeAnnotations
+} from '../../src/diagram/annotations.ts';
+import {
+  bestTextColor,
+  contrastRatio,
+  hexToRgb,
+  relativeLuminance,
+  rgbToHex
+} from '../../src/diagram/colors.ts';
 import { boardOutlineWidth } from '../../src/diagram/pattern.ts';
 import { getPieceSVG } from '../../src/diagram/pieces.ts';
 import { generateDiagram } from '../../src/diagram/svg.ts';
-import { getBoardTheme, listThemeIds, themeContrast, themeCoordinateColor } from '../../src/diagram/themes.ts';
-import { FENParseError } from '../../src/fen/notation.ts';
+import {
+  getBoardTheme,
+  listThemeIds,
+  themeContrast,
+  themeCoordinateColor
+} from '../../src/diagram/themes.ts';
+import { FENParseError } from '../../src/fen/parse.ts';
 
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const START_POS = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';

@@ -6,4 +6,3 @@ export function isValidHexColor(color: unknown): color is string {
 export function sanitizeHexColor(color: unknown, fallback = '#ffffff'): string {
   return isValidHexColor(color) ? color : fallback;
 }
-

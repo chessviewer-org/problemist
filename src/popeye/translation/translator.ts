@@ -1,11 +1,10 @@
 import { hasPrefix, uniquePrefixIndex, wordIndex } from '../../core/prefix.ts';
-import { POPEYE_CONDITION_VARIANTS } from '../variants.ts';
-
+import { POPEYE_CONDITION_VARIANTS } from '../vocabulary/variants.ts';
+import type { PopeyeLanguageTables } from './languages/tables.ts';
 import {
   COMMAND_GROUPS,
   ENGLISH,
   type PopeyeLanguage,
-  type PopeyeLanguageTables,
   TABLES,
   type VariantKind
 } from './tables.ts';
@@ -27,7 +26,7 @@ export interface CommandWord {
 
 const SQUARES = /^(?:[a-h][1-8])*$/i;
 
-class Translator {
+export class Translator {
   private readonly from: PopeyeLanguageTables;
   private readonly to: PopeyeLanguageTables;
   private readonly targetWalks: Readonly<Record<string, string>>;
@@ -107,8 +106,6 @@ class Translator {
     return found.size === 1 ? [...found.values()][0]! : null;
   }
 }
-
-export type { Translator };
 
 const translators = new Map<string, Translator>();
 

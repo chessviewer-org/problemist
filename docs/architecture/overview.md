@@ -30,13 +30,33 @@ helpers.
 | `board/` | Pure board operations and framework-free click, drag and palette-drop logic. | root |
 | `diagram/` | Self-contained SVG diagrams, annotations, hatched squares and halos, inline pieces, themes and contrast. | root |
 | `image/` | PNG and JPEG dimensions, physical print size, DPI metadata and export quality presets. | root |
-| `fairy/` | Fairy walk catalogue, named cells, Joost de Heer FFEN, fairy-aware positions and board transforms. | `/fairy` |
+| `fairy/` | Fairy walk catalogue, named cells, diagram symbols and glyphs, and board transforms. | `/fairy` |
+| `position/` | Reads and writes a position in any supported notation: FEN, FFEN or Popeye. | `/fairy` |
 | `rules/` | Legal moves for orthodox and fairy walks, SAN, UCI, legality and move animation. | `/rules` |
 | `popeye/` | Popeye documents, vocabulary, grammar, translation, captions, problem fields and solver input and output. | `/popeye` |
 | `pgn/` | PGN games replayed through the rules engine. | `/pgn` |
 | `latex/` | LaTeX for `skak`, `chessboard` and `diagram`, documents, and fairy diagrams with stand-in glyphs. | `/latex` |
 
 Each entry's `index.ts` is the only file that defines its public surface.
+
+## Layers
+
+A module imports only from its own folder or from a lower layer, and import cycles are
+not allowed. From the bottom up:
+
+1. `core/`
+2. `fen/`
+3. `board/`, `diagram/`, `image/`
+4. `fairy/`
+5. Popeye notation: `popeye/vocabulary/`, `popeye/translation/`, `popeye/document/`
+6. `position/`
+7. `rules/`
+8. Popeye applications: `popeye/problem/`, `popeye/solver/`
+9. `pgn/`, `latex/`
+
+Entry files only re-export, so they may reach any layer; no module may import them.
+Every other import points at the module that defines the symbol; there are no internal
+barrel files.
 
 ## Build pipeline
 

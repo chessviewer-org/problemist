@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { parsePopeye, serializePopeye } from '../../src/popeye/document/index.ts';
-import { popeyeLanguage, popeyeProblems, translatePopeye } from '../../src/popeye/translation/index.ts';
+import { parsePopeye } from '../../src/popeye/document/parse.ts';
+import { serializePopeye } from '../../src/popeye/document/serialize.ts';
+import { popeyeLanguage } from '../../src/popeye/translation/tables.ts';
+import {
+  popeyeProblems,
+  translatePopeye
+} from '../../src/popeye/translation/translate.ts';
 
 describe('Popeye translation', () => {
   const ENGLISH = [

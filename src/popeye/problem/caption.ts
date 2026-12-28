@@ -1,9 +1,9 @@
-import { positionPieceCounts } from '../fairy/board-cells.ts';
-import { parseNamedCell } from '../fairy/cells.ts';
-import { parseFEN } from '../position/notation.ts';
-import type { BoardCell } from '../core/types.ts';
-
-import { isPopeye, parsePopeye } from './document/index.ts';
+import type { BoardCell } from '../../core/types.ts';
+import { positionPieceCounts } from '../../fairy/board-cells.ts';
+import { parseNamedCell } from '../../fairy/cells.ts';
+import { parseFEN } from '../../position/notation.ts';
+import { isPopeye } from '../document/document.ts';
+import { parsePopeye } from '../document/parse.ts';
 
 export interface CaptionPiece {
   label: string;
@@ -107,6 +107,7 @@ export interface CaptionLayout {
   lineHeight: number;
   padding: number;
 }
+
 export function compositionCaptionLayout(
   source: string,
   boardWidth: number

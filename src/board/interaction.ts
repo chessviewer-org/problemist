@@ -1,6 +1,12 @@
-import { type BoardMatrix, type PieceSymbol } from '../fen/notation.ts';
-import { movePiece, removePieceAt, setPieceAt, getPieceAt } from './operations.ts';
 import { indicesToSquare } from '../core/coordinates.ts';
+import type { PieceSymbol } from '../core/types.ts';
+import type { BoardMatrix } from '../fen/parse.ts';
+import {
+  getPieceAt,
+  movePiece,
+  removePieceAt,
+  setPieceAt
+} from './operations.ts';
 
 export interface BoardPoint {
   x: number;

@@ -1,15 +1,11 @@
+import type { ChessBoard } from '../../core/types.ts';
 import { parseCellCode } from '../../fairy/board-cells.ts';
 import { parseNamedCell } from '../../fairy/cells.ts';
 import { parseFEN, validateFENDetailed } from '../../position/notation.ts';
 import { checkedPosition, isOrthodoxBoard } from '../../rules/legality.ts';
-import {
-  isPopeye,
-  parsePopeye,
-  popeyeStipulation,
-  serializePopeye
-} from '../document/index.ts';
-import type { ChessBoard } from '../../core/types.ts';
-
+import { isPopeye, popeyeStipulation } from '../document/document.ts';
+import { parsePopeye } from '../document/parse.ts';
+import { serializePopeye } from '../document/serialize.ts';
 import type { AnalysisSettings } from './settings.ts';
 
 export function compositionStipulation(fen: string): string {

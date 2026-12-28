@@ -1,7 +1,12 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { hasPrefix, uniquePrefix, uniquePrefixIndex, wordIndex } from '../../src/core/prefix.ts';
+import {
+  hasPrefix,
+  uniquePrefix,
+  uniquePrefixIndex,
+  wordIndex
+} from '../../src/core/prefix.ts';
 
 const TABLE = Object.freeze(['LaTeXPieces', 'LaTeX', 'Twin', 'Title', 'Move']);
 

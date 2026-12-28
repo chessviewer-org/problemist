@@ -1,8 +1,6 @@
 import { type Command, commandValue } from './grammar.ts';
-import { type PopeyeLanguage, popeyeLanguage, TABLES } from './tables.ts';
-import { type CommandWord, type Translator, translatorFor } from './translator.ts';
-
-export { type PopeyeLanguage, popeyeLanguage };
+import { popeyeLanguage, type PopeyeLanguage, TABLES } from './tables.ts';
+import { type CommandWord, Translator, translatorFor } from './translator.ts';
 
 const LINE_COMMANDS = new Set([
   'remark',
@@ -16,6 +14,7 @@ const LINE_COMMANDS = new Set([
   'twin',
   'zeroposition'
 ]);
+
 const PROBLEM_ENDS = new Set(['nextproblem', 'endproblem']);
 
 function readCommands(source: string, t: Translator): Command[] {

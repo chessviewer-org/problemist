@@ -1,11 +1,6 @@
 import type { ChessBoard } from '../core/types.ts';
-
-import {
-  inCheck,
-  kingSquare,
-  type Position,
-  positionFromFen
-} from './moves.ts';
+import { inCheck, kingSquare } from './attacks.ts';
+import { type Position, positionFromFen } from './chess-position.ts';
 
 const START_RANKS = [
   'rnbqkbnr',

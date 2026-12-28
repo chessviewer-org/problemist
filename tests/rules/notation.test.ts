@@ -2,24 +2,27 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import { parseFEN } from '../../src/position/notation.ts';
-import { checkedPosition, isOrthodoxBoard, positionProblem } from '../../src/rules/legality.ts';
-import {
-  legalMoves,
-  parseUciMove,
-  play,
-  positionFromFen,
-  sanMove,
-  type Position,
-} from '../../src/rules/moves.ts';
+import { orthodoxMoveAnimation } from '../../src/rules/animation.ts';
 import {
   boardMove,
   flipTurn,
   moveDestinations,
   mustAnswerCheck,
-  positionFen,
-} from '../../src/rules/position.ts';
-import { orthodoxMoveAnimation } from '../../src/rules/animation.ts';
+  positionFen
+} from '../../src/rules/board-moves.ts';
+import {
+  type Position,
+  positionFromFen
+} from '../../src/rules/chess-position.ts';
+import { legalMoves } from '../../src/rules/legal-moves.ts';
+import {
+  checkedPosition,
+  isOrthodoxBoard,
+  positionProblem
+} from '../../src/rules/legality.ts';
 import { directMoveAnimation } from '../../src/rules/motion.ts';
+import { parseUciMove, sanMove } from '../../src/rules/move-notation.ts';
+import { play } from '../../src/rules/play.ts';
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const at = (fen: string): Position => positionFromFen(parseFEN(fen), fen);

@@ -1,4 +1,4 @@
-import { type DiagramFields, diagramLines } from './core.ts';
+import { type DiagramFields, diagramLines } from '../packages/diagram.ts';
 import { joined } from './captions.ts';
 import type { PreparedPosition } from './prepared.ts';
 

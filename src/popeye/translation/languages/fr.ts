@@ -1,4 +1,4 @@
-import { pairs, type PopeyeLanguageTables, words } from './tables.ts';
+import { type PopeyeLanguageTables, walkCodes, words } from './tables.ts';
 
 export const FR: PopeyeLanguageTables = {
   begin: 'DebutProbleme',
@@ -127,22 +127,15 @@ export const FR: PopeyeLanguageTables = {
     cast: words(`Invverse`),
     takeMake: words(`Absolu`)
   },
-  walks: pairs(
+  walks: walkCodes(
     `
-    R:K P:P D:Q C:S T:R F:B LE:LE MA:MA PA:PA VA:VA RO:RO S:G N:N Z:Z CH:CA
-    GI:GI CC:RF BU:BU VI:WE AL:AL FE:FE DA:DA LI:LI EQ:NE L:L PB:BP AM:AM
-    IM:EM PR:PR G:GN AN:AN EC:SQ V:WA DR:DR KA:KA CS:SS UU:UU HA:HA E:M
-    AI:EA M:SW AR:AR FR:RB CA:C SN:NH PI:DU CN:CR ZN:ZR GN:GR SC:CH SZ:ZH
-    SG:GH CD:DS CR:BK EA:EQ CT:CT BS:BS SP:SP TL:RL FL:BL SI:SI TR:TR NE:ND
-    O:O EH:EH MO:MO TC:RR FC:BR AO:AO OA:OA ST:RH SF:BH RE:EK BT:BT GT:GT
-    SK:SK CY:CY SA:CG RL:RN RS:RP OK:OK 37:37 S2:G2 S3:G3 16:16 24:24 35:35
-    DS:DG SR:KH OR:OR 15:15 25:25 GL:GL LT:LR LF:LB LN:LN VS:WR FS:FR BI:BI
-    EL:ET NA:NA ET:RM AT:RE MT:RW EF:BM AF:BE MF:BW RA:RA SO:SO MG:MG 36:36
-    NL:NL ML:ML MM:MM A:F DN:DO LA:RT BO:BO QA:QE QF:QF QQ:QQ B1:B1 B2:B2
-    B3:B3 PC:CP CL:RK PV:PP LR:LS ZE:ZE NR:BN N2:S2 N4:S4 N1:S1 N3:S3 QN:QN
-    DT:DK DF:DB NO:NO SB:TH SE:LH SM:GE SU:GF KL:KL KO:KO SV:KP BA:SH GY:GY
-    CM:MS PO:PO PM:MP BM:MH EP:ST DG:SE FA:FA LO:LO SL:SA AS:AH OS:OH HC:HC
-    AE:EE AQ:EN SS:SC
+    CD N1 N2 N3 N4 CS 15 16 24 25 35 36 37 AL AM AN AR PB BS F B3 AF SF LF EF
+    MF FL FC BI BO B1 CR NR BT CH CN SC CA CT CY PC SA HC DA DN DF DS DT DR PI
+    AI AE AQ EH EL IM EA QA RE FA FS FE A GI GT G GN SG GL S S2 S3 SU SM GY HA
+    KA KL KO R SR C SV SE LE LI LO L MA AS AO ML MG CM PM BM MO OS OA MM E NA
+    NE N SN NL LN QF EQ OK OR NO O PA P PO PR D QQ QN LA CL RA FR PV T B2 AT ST
+    LT ET MT TL TC BU CC RO LR RS RL SL SS SO DG BA SI SK M EC EP SP SB TR UU
+    VA V VI VS Z ZN SZ ZE
     `
   )
 };

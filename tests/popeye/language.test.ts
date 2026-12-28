@@ -1,17 +1,33 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
-import { MAX_COMPOSITION_LENGTH } from '../../src/popeye/document/document.ts';
-import { isPopeye, parsePopeye, serializePopeye } from '../../src/popeye/document/index.ts';
-import { CONDITION_GRAMMAR, itemsText, keywordItems, OPTION_GRAMMAR, selectedKeywords, unknownKeyword } from '../../src/popeye/keywords.ts';
-import { POPEYE_CONDITION_TABLE, popeyeCondition, popeyeLookup, popeyeOption } from '../../src/popeye/language.ts';
+import { uniquePrefix } from '../../src/core/prefix.ts';
+import {
+  isPopeye,
+  MAX_COMPOSITION_LENGTH
+} from '../../src/popeye/document/document.ts';
+import { parsePopeye } from '../../src/popeye/document/parse.ts';
+import { serializePopeye } from '../../src/popeye/document/serialize.ts';
+import {
+  CONDITION_GRAMMAR,
+  itemsText,
+  keywordItems,
+  OPTION_GRAMMAR,
+  selectedKeywords,
+  unknownKeyword
+} from '../../src/popeye/vocabulary/keywords.ts';
+import {
+  popeyeCondition,
+  popeyeOption
+} from '../../src/popeye/vocabulary/lookup.ts';
+import { POPEYE_CONDITION_TABLE } from '../../src/popeye/vocabulary/tables.ts';
 
 describe('Popeye language', () => {
   describe('Popeye input language tables', () => {
 
     test('abbreviations resolve exactly like GetUniqIndex', () => {
-      assert.equal(popeyeLookup(POPEYE_CONDITION_TABLE, 'madr'), 'Madrasi');
-      assert.equal(popeyeLookup(POPEYE_CONDITION_TABLE, 'CIRCE'), 'Circe');
-      assert.equal(popeyeLookup(POPEYE_CONDITION_TABLE, 'Circ'), null);
+      assert.equal(uniquePrefix(POPEYE_CONDITION_TABLE, 'madr'), 'Madrasi');
+      assert.equal(uniquePrefix(POPEYE_CONDITION_TABLE, 'CIRCE'), 'Circe');
+      assert.equal(uniquePrefix(POPEYE_CONDITION_TABLE, 'Circ'), null);
       assert.equal(popeyeCondition('Maxi'), 'Maximummer');
       assert.equal(popeyeCondition('Ultra'), null);
       assert.equal(popeyeOption('Var'), 'Variations');

@@ -1,6 +1,5 @@
+import type { Move, Position } from './chess-position.ts';
 import type { BoardAnimation, PieceMotion } from './motion.ts';
-
-import type { Move, Position } from './moves.ts';
 
 const index = ([row, col]: readonly [number, number]) => row * 8 + col;
 

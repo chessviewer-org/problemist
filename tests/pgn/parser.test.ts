@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { parsePgnGames, pgnContinuation, type PgnNode } from '../../src/pgn/parser.ts';
-import { positionFen } from '../../src/rules/position.ts';
+import { pgnContinuation } from '../../src/pgn/continuation.ts';
+import { parsePgnGames } from '../../src/pgn/parser.ts';
+import type { PgnNode } from '../../src/pgn/tree.ts';
+import { positionFen } from '../../src/rules/board-moves.ts';
 
 function lastNode(text: string): PgnNode {
   let node = parsePgnGames(text)[0]!.root;

@@ -4,7 +4,6 @@ export type PieceSymbol =
   | '';
 
 export type BoardCell = PieceSymbol | (string & {});
-
 export type ChessBoard = BoardCell[][];
 
 export function isChessBoard(value: unknown): value is ChessBoard {

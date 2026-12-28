@@ -1,7 +1,6 @@
 export type SquarePattern = 'solid' | 'hatched';
 
 export const SQUARE_PATTERNS: readonly SquarePattern[] = ['solid', 'hatched'];
-
 export const HATCH_DIVISIONS = 10;
 export const HATCH_LINE_RATIO = 0.28;
 export const PIECE_HALO_RATIO = 0.035;

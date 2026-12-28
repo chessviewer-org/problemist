@@ -1,12 +1,10 @@
-import {
-  FAIRY_ATTRIBUTES,
-  FAIRY_WALKS,
-  type FairyWalk
-} from './catalogue.ts';
 import { uniquePrefix } from '../core/prefix.ts';
 import type { BoardCell } from '../core/types.ts';
+import { FAIRY_ATTRIBUTES } from './attributes.ts';
+import { FAIRY_WALKS, type FairyWalk } from './catalogue.ts';
 
 const walks = new Map(FAIRY_WALKS.map((walk) => [walk.code, walk]));
+
 const ORTHODOX: Record<string, string> = {
   K: 'K',
   Q: 'Q',

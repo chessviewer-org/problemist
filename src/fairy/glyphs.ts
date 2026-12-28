@@ -1,5 +1,6 @@
 const SVG_OPEN =
   '<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 45 45">';
+
 const LETTER_INKS = {
   w: { fill: 'white', edge: 'black', body: 1.2, outline: 3 },
   b: { fill: 'black', edge: 'white', body: 1.6, outline: 2.8 },

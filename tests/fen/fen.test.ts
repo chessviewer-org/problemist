@@ -3,8 +3,26 @@ import { test } from 'node:test';
 
 import { BOARD_THEMES } from '../../src/core/constants.ts';
 import { isValidHexColor } from '../../src/core/validation.ts';
-import { FENParseError, boardToFEN, createEmptyBoard, describeBoardPosition, getFENValidationError, isBoardEmpty, parseFEN, pieceToName, validateFEN, validateFENDetailed } from '../../src/fen/notation.ts';
-import { buildFENRecord, fenPlacementField, normalizeFEN, parseFENRecord, toggleActiveColor } from '../../src/fen/record.ts';
+import {
+  boardToFEN,
+  createEmptyBoard,
+  describeBoardPosition,
+  isBoardEmpty,
+  pieceToName
+} from '../../src/fen/board.ts';
+import { FENParseError, parseFEN } from '../../src/fen/parse.ts';
+import {
+  buildFENRecord,
+  fenPlacementField,
+  normalizeFEN,
+  parseFENRecord,
+  toggleActiveColor
+} from '../../src/fen/record.ts';
+import {
+  getFENValidationError,
+  validateFEN,
+  validateFENDetailed
+} from '../../src/fen/validate.ts';
 
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const START_POS = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';

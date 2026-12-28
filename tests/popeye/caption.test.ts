@@ -2,12 +2,16 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import {
+  compositionSymbolSVG,
+  isCompositionSymbol,
+  isTurnSymmetric
+} from '../../src/fairy/composition-symbols.ts';
+import {
   compositionCaption,
   compositionCaptionLayout,
   compositionSummary,
-  pieceCount,
-} from '../../src/popeye/composition-caption.ts';
-import { compositionSymbolSVG, isCompositionSymbol, isTurnSymmetric } from '../../src/fairy/composition-symbols.ts';
+  pieceCount
+} from '../../src/popeye/problem/caption.ts';
 
 const PROBLEM = [
   'BeginProblem',

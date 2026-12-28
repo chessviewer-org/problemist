@@ -2,7 +2,22 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
 import { namedCell } from '../../src/fairy/cells.ts';
-import { canShift, mirrorBoardA1H8, mirrorBoardA8H1, mirrorBoard, mirrorBoardUpDown, otherSide, reverseColours, rotateBoardHalf, rotateBoardLeft, rotateBoardRight, shiftBoard, swapColours, swappedCell, withoutRights } from '../../src/fairy/transforms.ts';
+import {
+  canShift,
+  mirrorBoard,
+  mirrorBoardA1H8,
+  mirrorBoardA8H1,
+  mirrorBoardUpDown,
+  otherSide,
+  reverseColours,
+  rotateBoardHalf,
+  rotateBoardLeft,
+  rotateBoardRight,
+  shiftBoard,
+  swapColours,
+  swappedCell,
+  withoutRights
+} from '../../src/fairy/transforms.ts';
 
 describe('board transforms', () => {
   const sample = (): string[][] =>

@@ -1,13 +1,11 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import {
-  LATEX_PACKAGES,
-  escapeLatex,
-  generateBoardLatex,
-  generateLatexDocument,
-  pieceCounts
-} from '../../src/latex/board.ts';
+import { generateBoardLatex } from '../../src/latex/board.ts';
+import { generateLatexDocument } from '../../src/latex/document.ts';
+import { LATEX_PACKAGES } from '../../src/latex/options.ts';
+import { pieceCounts } from '../../src/latex/position.ts';
+import { escapeLatex } from '../../src/latex/text.ts';
 
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const ENDGAME_FEN = '8/8/8/3k4/8/4K3/3Q4/8 w - - 0 1';

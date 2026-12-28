@@ -3,16 +3,16 @@ import { test } from 'node:test';
 
 import { BOARD_THEMES, STARTING_FEN } from '../../src/core/constants.ts';
 import {
-  HATCH_DIVISIONS,
   boardOutlineWidth,
+  HATCH_DIVISIONS,
   hatchBoardPath,
   hatchLineWidth,
-  pieceHaloFilterSVG,
-  pieceHaloRadius,
-  pieceHaloStyleSVG,
   hatchPatternSVG,
   hatchSegments,
   isSquarePattern,
+  pieceHaloFilterSVG,
+  pieceHaloRadius,
+  pieceHaloStyleSVG
 } from '../../src/diagram/pattern.ts';
 import { generateDiagram } from '../../src/diagram/svg.ts';
 

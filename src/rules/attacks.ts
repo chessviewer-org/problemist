@@ -1,12 +1,10 @@
 import type { ChessBoard } from '../core/types.ts';
-
 import { opponent, type Position } from './chess-position.ts';
 import { type Color, type Piece, pieceOf } from './pieces.ts';
 
 export type Grid = Array<Piece | null>;
 
 export const squareIndex = (row: number, col: number) => row * 8 + col;
-
 export const pawnStep = (mover: Color) => (mover === 'w' ? -1 : 1);
 
 export function gridOf(board: ChessBoard): Grid {

@@ -3,11 +3,11 @@ import { describe, test } from 'node:test';
 
 import { parseFEN } from '../../src/position/notation.ts';
 import {
-  legalMoves,
-  play,
-  positionFromFen,
   type Position,
-} from '../../src/rules/moves.ts';
+  positionFromFen
+} from '../../src/rules/chess-position.ts';
+import { legalMoves } from '../../src/rules/legal-moves.ts';
+import { play } from '../../src/rules/play.ts';
 
 function perft(position: Position, depth: number): number {
   const moves = legalMoves(position);

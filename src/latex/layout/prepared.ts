@@ -1,11 +1,6 @@
-import {
-  type LatexCaptionStyle,
-  type LatexPosition,
-  cleanText,
-  fail,
-  resolveCaptionStyle,
-  resolveFen,
-} from './core.ts';
+import { type LatexCaptionStyle, resolveCaptionStyle } from '../options.ts';
+import { type LatexPosition, resolveFen } from '../position.ts';
+import { cleanText, fail } from '../text.ts';
 
 export interface PreparedPosition {
   position: LatexPosition;

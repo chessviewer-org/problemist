@@ -1,10 +1,7 @@
-import { fairyWalk } from '../fairy/cells.ts';
-import {
-  POPEYE_CONDITION_VARIANTS,
-  popeyeCondition,
-  popeyeLookup,
-  popeyeOption
-} from './language.ts';
+import { uniquePrefix } from '../../core/prefix.ts';
+import { fairyWalk } from '../../fairy/cells.ts';
+import { popeyeCondition, popeyeOption } from './lookup.ts';
+import { POPEYE_CONDITION_VARIANTS } from './variants.ts';
 
 export interface KeywordGrammar {
   resolve: (token: string) => string | null;
@@ -26,6 +23,7 @@ const CIRCE_BASES = new Set([
   'GenevaChess',
   'PADChess'
 ]);
+
 const WALK_LISTS = new Set([
   'PromOnly',
   'Football',
@@ -60,7 +58,7 @@ export const CONDITION_GRAMMAR: KeywordGrammar = {
   consumes: (keyword, token) =>
     consumesWalk(keyword, token) ||
     (takesCirceVariants(keyword) &&
-      !!popeyeLookup(POPEYE_CONDITION_VARIANTS.circe, token))
+      !!uniquePrefix(POPEYE_CONDITION_VARIANTS.circe, token))
 };
 
 export const OPTION_GRAMMAR: KeywordGrammar = {

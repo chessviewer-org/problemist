@@ -1,20 +1,18 @@
+import type { ChessBoard } from '../core/types.ts';
 import { boardToFEN } from '../fairy/board-cells.ts';
 import { parseFEN, positionContext } from '../position/notation.ts';
-import type { BoardAnimation } from './motion.ts';
-import type { ChessBoard } from '../core/types.ts';
-
 import { orthodoxMoveAnimation } from './animation.ts';
+import { inCheck } from './attacks.ts';
 import {
-  destinations,
-  inCheck,
-  legalMovesWhere,
-  play,
   type Position,
   positionFenFields,
-  positionFromFen,
-  sanMove
-} from './moves.ts';
+  positionFromFen
+} from './chess-position.ts';
+import { destinations, legalMovesWhere } from './legal-moves.ts';
+import type { BoardAnimation } from './motion.ts';
+import { sanMove } from './move-notation.ts';
 import { hasMoveRules } from './pieces.ts';
+import { play } from './play.ts';
 
 export function positionFen(position: Position): string {
   return `${boardToFEN(position.board)} ${positionFenFields(position)}`;

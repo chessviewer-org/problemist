@@ -1,13 +1,14 @@
+import type { BoardCell, ChessBoard } from '../core/types.ts';
 import { parseCellCode } from './board-cells.ts';
 import { namedCell, parseNamedCell } from './cells.ts';
 import { fairyCode, type FairyColor } from './pieces.ts';
-import type { BoardCell, ChessBoard } from '../core/types.ts';
 
 const OPPOSITE: Record<FairyColor, FairyColor> = { w: 'b', b: 'w', n: 'n' };
 const SIZE = 8;
 
 export type MirrorAxis = 'left-right' | 'up-down' | 'a8-h1' | 'a1-h8';
 export type Turn = 'left' | 'half' | 'right';
+
 export type ShiftDirection =
   | 'left'
   | 'right'

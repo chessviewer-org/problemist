@@ -1,5 +1,6 @@
 // Constants
 export const DEFAULT_LIGHT_SQUARE = '#f0d9b5';
+
 export const DEFAULT_DARK_SQUARE = '#b58863';
 export const STARTING_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 export const EMPTY_FEN = '8/8/8/8/8/8/8/8 w - - 0 1';
@@ -33,4 +34,3 @@ export const BOARD_THEMES: Record<string, BoardTheme> = {
   navy:       { name: 'Navy',       light: '#d9e3f0', dark: '#405d7f' },
   ice:        { name: 'Ice',        light: '#e8f4f8', dark: '#7eb8da' },
 };
-
