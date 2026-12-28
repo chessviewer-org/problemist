@@ -40,8 +40,23 @@ export const splitLines = (text: string) =>
     .map((line) => line.trim())
     .filter(Boolean);
 
+const isCommand = (value: unknown): value is PopeyeCommand =>
+  typeof value === 'object' &&
+  value !== null &&
+  'keyword' in value &&
+  typeof value.keyword === 'string' &&
+  'value' in value &&
+  typeof value.value === 'string';
+
+function parseCommands(json: string): PopeyeCommand[] {
+  const commands: unknown = JSON.parse(json);
+  if (!Array.isArray(commands) || !commands.every(isCommand))
+    throw new Error('A problem needs a list of Popeye commands.');
+  return commands;
+}
+
 export function readProblem(commandsKey: string | null): ProblemFields {
-  const commands = JSON.parse(commandsKey ?? '[]') as PopeyeCommand[];
+  const commands = parseCommands(commandsKey ?? '[]');
   const stipulation = popeyeStipulation(commands);
   const text = (keyword: MetadataKey) => commandLines(commands, keyword);
   return {

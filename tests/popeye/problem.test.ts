@@ -90,3 +90,8 @@ describe('problem fields', () => {
     });
   });
 });
+
+test('a command list of the wrong shape is refused', () => {
+  for (const text of ['{}', '[null]', '[{"keyword":"author"}]', '[{"keyword":1,"value":"x"}]'])
+    assert.throws(() => readProblem(text), { message: 'A problem needs a list of Popeye commands.' }, text);
+});
