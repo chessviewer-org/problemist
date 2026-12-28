@@ -5,18 +5,49 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 
 ## [0.2.0](https://github.com/chessviewer-org/problemist/compare/v0.1.1...v0.2.0) (2026-12-28)
 
+`problemist` now ships as plain ES modules. Move generation and PGN replay are about nine times faster, and a bundler keeps only what you import. All changes are in [#63](https://github.com/chessviewer-org/problemist/pull/63).
+
 ### ⚠ BREAKING CHANGES
 
-* ship lighter, faster ES modules and add readPosition (#63)
+* **build:** the CommonJS files (`dist/**/*.cjs`) are no longer published. `import` is unchanged, and `require('problemist')` still works because the supported Node.js versions can load ES modules.
+* **build:** the minimum Node.js version is 20.19 instead of 20.0.
+
+To upgrade, use Node.js 20.19 or later. No import path or existing export changes.
 
 ### Features
 
-* ship lighter, faster ES modules and add readPosition ([#63](https://github.com/chessviewer-org/problemist/issues/63)) ([fb7f22f](https://github.com/chessviewer-org/problemist/commit/fb7f22f1349981cbf6e7ee7ea6174a74557a5f26))
+* **rules:** add `readPosition` to open a FEN, a Fairy FEN or a Popeye problem in one call ([27df816](https://github.com/chessviewer-org/problemist/commit/27df8160ac93bd5320bbfb7068e4d291484e3307))
+
+### Bug Fixes
+
+* **popeye:** `readProblem` refuses command lists of the wrong shape ([633cf09](https://github.com/chessviewer-org/problemist/commit/633cf09d32f72b3d72e29bd5cbaefe7a316662a1))
+* **fen:** `describeBoardPosition` names the correct squares for a flipped board ([769dde5](https://github.com/chessviewer-org/problemist/commit/769dde5f77c1cca79c13d9ab4788b514e314835a))
+
+### Performance
+
+* speed up move generation, PGN replay and Popeye lookups ([769dde5](https://github.com/chessviewer-org/problemist/commit/769dde5f77c1cca79c13d9ab4788b514e314835a))
+
+| Measured locally | 0.1.1 | 0.2.0 |
+| --- | --- | --- |
+| `legalMoves`, one middlegame position | 118 µs | 12 µs |
+| `boardMove` | 282 µs | 10 µs |
+| PGN game, 20 plies | 1768 µs | 180 µs |
+| `legalMoves` import, minified and gzipped | 18.3 KB | 4.3 KB |
+| `parsePopeye` import, minified and gzipped | 16.6 KB | 12.3 KB |
+| npm tarball | 377 KB | 102 KB |
+
+### Refactoring
+
+* give every concern its own module and drop internal barrels ([2cbfd62](https://github.com/chessviewer-org/problemist/commit/2cbfd629e2a8543277f62c639fa8d443201c8978))
+
+### Build, tests and CI
+
+* ship ES modules only and build with `tsc` alone, without `tsup` ([57db03a](https://github.com/chessviewer-org/problemist/commit/57db03a80608e25f237c8b9ea8b963fa74cd083d))
+* split the long test files by topic ([25dbc97](https://github.com/chessviewer-org/problemist/commit/25dbc97daf43edc29d850b94c33df1f65565db57))
+* enforce module layers, file length, type safety and gzip budgets ([11b3376](https://github.com/chessviewer-org/problemist/commit/11b3376049c6acf3f55c9b40947e0dc4646abb16))
+* bump `actions/labeler` from 6.2.0 to 7.0.0 ([#62](https://github.com/chessviewer-org/problemist/pull/62))
 
 ## [0.1.1](https://github.com/chessviewer-org/problemist/compare/v0.1.0...v0.1.1) (2026-12-25)
-
-* remove copilot instructions ([#58](https://github.com/chessviewer-org/problemist/issues/58)) ([14c5242](https://github.com/chessviewer-org/problemist/commit/14c52422d23b27bac24c9cc9e588b31c9ba2add1))
-* update release tooling, labeler trigger and docs ([#56](https://github.com/chessviewer-org/problemist/issues/56)) ([d7b1bdd](https://github.com/chessviewer-org/problemist/commit/d7b1bdddb1e4778222e42b01fe93747a387dec5f))
 
 ### Bug Fixes
 
@@ -25,6 +56,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version
 ### Documentation
 
 * rewrite the package documentation and clarify licensing ([#59](https://github.com/chessviewer-org/problemist/issues/59)) ([494d1ea](https://github.com/chessviewer-org/problemist/commit/494d1ea122f49925382b840e106a7abdf416da75))
+
+### Maintenance
+
+* remove copilot instructions ([#58](https://github.com/chessviewer-org/problemist/issues/58)) ([14c5242](https://github.com/chessviewer-org/problemist/commit/14c52422d23b27bac24c9cc9e588b31c9ba2add1))
+* update release tooling, labeler trigger and docs ([#56](https://github.com/chessviewer-org/problemist/issues/56)) ([d7b1bdd](https://github.com/chessviewer-org/problemist/commit/d7b1bdddb1e4778222e42b01fe93747a387dec5f))
 
 ## 0.1.0
 

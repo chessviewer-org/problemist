@@ -12,6 +12,12 @@ Have an idea? Open a [discussion](../../discussions) or a
 
 ## Released
 
+### v0.2.0 — Lighter and faster
+
+- Plain ES modules, so an application loads only the functions it uses.
+- Move generation and PGN replay about nine times faster.
+- `readPosition` opens a FEN, a Fairy FEN or a Popeye problem.
+
 ### v0.1.0 — Composer toolkit
 
 The first release under the `problemist` name, continuing the library previously

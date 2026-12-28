@@ -35,7 +35,16 @@ The `release.yml` workflow is set up so that:
 - `.npmrc` contains **no auth token line** — only the registry and
   `provenance=true`.
 
-### 3. Cut a release
+### 3. Merge the pull requests
+
+The release notes contain one line per commit on `main`, so the way a pull
+request is merged decides what users read:
+
+- **One change:** squash. The pull request title becomes the line.
+- **Several changes:** create a merge commit. Every `feat`, `fix`, `perf` and
+  `refactor` commit keeps its own line. A squash would leave only the title.
+
+### 4. Cut a release
 
 Go to **Actions → Release → Run workflow → Run**.
 
