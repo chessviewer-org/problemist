@@ -10,7 +10,8 @@ export {
   flipTurn,
   moveDestinations,
   mustAnswerCheck,
-  positionFen
+  positionFen,
+  readPosition
 } from './board-moves.ts';
 export {
   type Move,

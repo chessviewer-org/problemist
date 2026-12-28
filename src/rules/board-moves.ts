@@ -22,6 +22,10 @@ export function livePosition(board: ChessBoard, fen: string): Position {
   return positionFromFen(board, `board ${positionContext(fen).fenMetadata}`);
 }
 
+export function readPosition(fen: string): Position {
+  return livePosition(parseFEN(fen), fen);
+}
+
 export const rulesApply = (fen: string) =>
   !positionContext(fen).commands?.some(
     ({ keyword }) => keyword === 'condition'
@@ -80,7 +84,6 @@ export function flipTurn(fen: string): string {
 }
 
 export function mustAnswerCheck(fen: string): boolean {
-  const board = parseFEN(fen);
-  const position = livePosition(board, fen);
+  const position = readPosition(fen);
   return inCheck(position, position.turn);
 }

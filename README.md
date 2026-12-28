@@ -70,11 +70,10 @@ The package does not include the Popeye solver itself; run Popeye however your a
 Legal moves, checked against published perft counts:
 
 ```ts
-import { parseFEN } from 'problemist/fairy';
-import { legalMoves, positionFromFen } from 'problemist/rules';
+import { legalMoves, readPosition } from 'problemist/rules';
 
-const fen = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
-legalMoves(positionFromFen(parseFEN(fen), fen)).length; // → 20
+const position = readPosition('rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1');
+legalMoves(position).length; // → 20
 ```
 
 A diagram with orthodox pieces and the hatched squares of problem books, as one SVG string:
