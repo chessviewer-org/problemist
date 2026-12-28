@@ -24,5 +24,5 @@ async function run(label, load) {
   console.log(`${label} smoke test passed: ${subpaths.join(' ')}`);
 }
 
-await run('ESM', (id) => import(id));
-await run('CJS', async (id) => require(id));
+await run('import', (id) => import(id));
+await run('require', async (id) => require(id));

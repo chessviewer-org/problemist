@@ -40,20 +40,21 @@ Each entry's `index.ts` is the only file that defines its public surface.
 
 ## Build pipeline
 
-- **Bundler:** `tsup` emits ESM and CJS for six entries with shared chunks; `tsc`
-  emits the declaration files.
+- **Compiler:** `tsc` alone emits one ES module and one declaration file per source
+  file. There is no bundler: with `sideEffects: false`, the application's own
+  bundler drops every module it does not reach.
 - **Entries:** `problemist` plus the subpaths `/rules`, `/fairy`, `/popeye`, `/pgn`
   and `/latex`, so applications load only the domains they use.
-- **Package exports:** the `exports` map in `package.json` resolves `types`,
-  `import`, and `require` conditions.
+- **Package exports:** the `exports` map in `package.json` resolves the
+  `types` and `default` conditions. Node.js 20.19 and later can `require` the ES modules.
 - **Sources:** relative imports use `.ts` specifiers; `tsc` rewrites them to `.js`
   (`rewriteRelativeImportExtensions`), so Node.js runs the sources directly.
 - **Tests:** `scripts/test.mjs` runs every `tests/**/*.test.ts` file with the Node.js
   test runner and its native TypeScript support, in UTC and en-US, and enforces
   line, branch and function coverage gates with `--coverage`. Move generation is
   verified against published perft counts.
-- **Package checks:** `npm run smoke` imports every subpath of the `exports` map as
-  ESM and CJS and exercises it; `npm run check:package` verifies that every export
+- **Package checks:** `npm run smoke` loads every subpath of the `exports` map with
+  `import` and `require` and exercises it; `npm run check:package` verifies that every export
   target is in the packed tarball. CI runs both, and runs the built package on Node 20.
 - **Release:** `semantic-release` computes the version from Conventional
   Commits, updates the changelog, publishes to npm over OIDC, and cuts a GitHub

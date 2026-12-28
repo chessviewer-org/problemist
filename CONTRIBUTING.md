@@ -31,7 +31,7 @@ npm install
 npm run validate   # types, tests with coverage gates, build, smoke test and package check
 ```
 
-Requirements: **Node.js ≥ 22.18** to develop (tests run TypeScript natively, with no transpiler). The published package runs on Node.js ≥ 20.
+Requirements: **Node.js ≥ 22.18** to develop (tests run TypeScript natively, with no transpiler). The published package runs on Node.js ≥ 20.19.
 
 ---
 
@@ -52,7 +52,7 @@ chore/<short-description>
 npm run validate
 ```
 
-It runs the type check, the tests with the coverage gates CI enforces, the build, an ESM and CJS smoke test of every entry point and a check of the packed files.
+It runs the type check, the tests with the coverage gates CI enforces, the build, a smoke test of every entry point and a check of the packed files.
 
 ### Commit message format
 

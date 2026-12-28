@@ -52,7 +52,7 @@ The diagram above is drawn by [`examples/fairy-diagram.ts`](examples/fairy-diagr
 
 ## What is inside
 
-Each entry point is a separate bundle, so you load only what you import.
+The package ships as separate ES modules, so a bundler keeps only what you import.
 
 | Import | Use it to | Reference |
 | --- | --- | --- |
@@ -95,7 +95,7 @@ Runnable files are in [`examples/`](examples/README.md).
 
 ## Requirements
 
-Node.js 20 or later, or a browser that supports ES2022. ESM and CommonJS builds and TypeScript types are included. Until 1.0 the API may change between minor versions; the [changelog](CHANGELOG.md) lists every change.
+Node.js 20.19 or later, or a browser that supports ES2022. The package is ESM only, with TypeScript types; from CommonJS, `require('problemist')` works because these Node.js versions can load ES modules. Until 1.0 the API may change between minor versions; the [changelog](CHANGELOG.md) lists every change.
 
 ## Project
 
