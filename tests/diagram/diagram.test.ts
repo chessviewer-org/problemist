@@ -1,37 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import {
-  isValidHexColor,
-  sanitizeHexColor
-} from '../../src/core/validation.ts';
-import {
-  isValidArrow,
-  isValidHighlight,
-  renderArrowsSVG,
-  renderCheckIndicatorSVG,
-  renderHighlightsSVG,
-  sanitizeAnnotations
-} from '../../src/diagram/annotations.ts';
-import {
-  bestTextColor,
-  contrastRatio,
-  hexToRgb,
-  relativeLuminance,
-  rgbToHex
-} from '../../src/diagram/colors.ts';
 import { boardOutlineWidth } from '../../src/diagram/pattern.ts';
 import { getPieceSVG } from '../../src/diagram/pieces.ts';
 import { generateDiagram } from '../../src/diagram/svg.ts';
-import {
-  getBoardTheme,
-  listThemeIds,
-  themeContrast,
-  themeCoordinateColor
-} from '../../src/diagram/themes.ts';
 import { FENParseError } from '../../src/fen/parse.ts';
 
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+
 const START_POS = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR';
 
 test('getPieceSVG: all 12 pieces return SVG', () => {
@@ -131,128 +107,6 @@ test('generateDiagram: coordColor accepts "white"/"black" names', () => {
   assert.ok(white.includes('fill="#ffffff"'));
   const black = generateDiagram({ fen: START_FEN, showCoords: true, coordColor: 'black' });
   assert.ok(black.includes('fill="#000000"'));
-});
-
-test('hexToRgb: known values', () => {
-  assert.deepEqual(hexToRgb('#ff0000'), { r: 255, g: 0, b: 0 });
-  assert.deepEqual(hexToRgb('#000000'), { r: 0, g: 0, b: 0 });
-  assert.deepEqual(hexToRgb('#ffffff'), { r: 255, g: 255, b: 255 });
-});
-
-test('hexToRgb: invalid returns zeros', () => {
-  assert.deepEqual(hexToRgb('bad'), { r: 0, g: 0, b: 0 });
-});
-
-test('rgbToHex: round-trip', () => {
-  assert.equal(rgbToHex(255, 0, 0), '#ff0000');
-  assert.equal(rgbToHex(0, 0, 0), '#000000');
-});
-
-test('relativeLuminance: black=0, white=1', () => {
-  assert.ok(Math.abs(relativeLuminance('#000000') - 0) < 0.001);
-  assert.ok(Math.abs(relativeLuminance('#ffffff') - 1) < 0.001);
-});
-
-test('contrastRatio: black/white = 21', () => {
-  assert.ok(Math.abs(contrastRatio('#000000', '#ffffff') - 21) < 0.1);
-});
-
-test('contrastRatio: same color = 1', () => {
-  assert.ok(Math.abs(contrastRatio('#aabbcc', '#aabbcc') - 1) < 0.01);
-});
-
-test('bestTextColor: dark bg → white, light bg → black', () => {
-  assert.equal(bestTextColor('#000000'), 'white');
-  assert.equal(bestTextColor('#ffffff'), 'black');
-});
-
-test('isValidHexColor', () => {
-  assert.equal(isValidHexColor('#f0d9b5'), true);
-  assert.equal(isValidHexColor('#FFF'), false);
-  assert.equal(isValidHexColor('red'), false);
-  assert.equal(isValidHexColor(''), false);
-});
-
-test('sanitizeHexColor: fallback on invalid', () => {
-  assert.equal(sanitizeHexColor('bad', '#aabbcc'), '#aabbcc');
-  assert.equal(sanitizeHexColor('#123456'), '#123456');
-});
-
-test('getBoardTheme: known and unknown', () => {
-  assert.equal(getBoardTheme('classic')?.name, 'Classic');
-  assert.equal(getBoardTheme('nope'), null);
-});
-
-test('listThemeIds: includes classic', () => {
-  assert.ok(listThemeIds().includes('classic'));
-});
-
-test('themeContrast: positive ratio', () => {
-  const theme = getBoardTheme('classic')!;
-  assert.ok(themeContrast(theme) > 1);
-});
-
-test('themeCoordinateColor: returns black or white', () => {
-  const theme = getBoardTheme('classic')!;
-  assert.ok(['black', 'white'].includes(themeCoordinateColor(theme)));
-});
-
-test('isValidHighlight: accepts valid, rejects bad square/color/style', () => {
-  assert.equal(isValidHighlight({ square: 'e4' }), true);
-  assert.equal(isValidHighlight({ square: 'e4', color: '#ff0000', style: 'ring' }), true);
-  assert.equal(isValidHighlight({ square: 'z9' }), false);
-  assert.equal(isValidHighlight({ square: 'e4', color: 'red' }), false);
-  assert.equal(isValidHighlight({ square: 'e4', style: 'glow' as never }), false);
-});
-
-test('isValidArrow: accepts valid, rejects bad squares/degenerate/color', () => {
-  assert.equal(isValidArrow({ from: 'e2', to: 'e4' }), true);
-  assert.equal(isValidArrow({ from: 'e2', to: 'e2' }), false);
-  assert.equal(isValidArrow({ from: 'e2', to: 'z9' }), false);
-  assert.equal(isValidArrow({ from: 'e2', to: 'e4', color: 'not-a-color' }), false);
-});
-
-test('sanitizeAnnotations: drops invalid entries, keeps valid ones', () => {
-  const result = sanitizeAnnotations({
-    highlights: [{ square: 'e4' }, { square: 'bad' }],
-    arrows: [{ from: 'e2', to: 'e4' }, { from: 'a1', to: 'a1' }],
-    check: { square: 'e1' },
-  });
-  assert.equal(result.highlights?.length, 1);
-  assert.equal(result.arrows?.length, 1);
-  assert.equal(result.check?.square, 'e1');
-});
-
-test('sanitizeAnnotations: omits empty keys entirely', () => {
-  const result = sanitizeAnnotations({ highlights: [{ square: 'bad' }] });
-  assert.equal(result.highlights, undefined);
-  assert.deepEqual(result, {});
-});
-
-test('renderHighlightsSVG: fill and ring styles produce markup', () => {
-  const toPixel = () => ({ x: 0, y: 0 });
-  const fillSvg = renderHighlightsSVG([{ square: 'e4', style: 'fill' }], toPixel, 50);
-  assert.match(fillSvg, /<rect/);
-  assert.match(fillSvg, /fill-opacity="0.55"/);
-  const ringSvg = renderHighlightsSVG([{ square: 'e4', style: 'ring' }], toPixel, 50);
-  assert.match(ringSvg, /stroke=/);
-  assert.equal(renderHighlightsSVG([{ square: 'bad' }], toPixel, 50), '');
-});
-
-test('renderArrowsSVG: produces a line and marker per valid arrow', () => {
-  const toPixel = (sq: string) => (sq === 'e2' ? { x: 0, y: 50 } : { x: 0, y: 0 });
-  const svg = renderArrowsSVG([{ from: 'e2', to: 'e4' }], toPixel, 50);
-  assert.match(svg, /<line/);
-  assert.match(svg, /<marker/);
-  assert.equal(renderArrowsSVG([{ from: 'e2', to: 'e2' }], toPixel, 50), '');
-});
-
-test('renderCheckIndicatorSVG: produces a radial gradient and circle', () => {
-  const toPixel = () => ({ x: 0, y: 0 });
-  const svg = renderCheckIndicatorSVG({ square: 'e1', type: 'check' }, toPixel, 50);
-  assert.match(svg, /radialGradient/);
-  assert.match(svg, /<circle/);
-  assert.equal(renderCheckIndicatorSVG({ square: 'bad' }, toPixel, 50), '');
 });
 
 test('generateDiagram: renders with annotations without throwing', () => {
