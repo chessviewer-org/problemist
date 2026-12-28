@@ -57,7 +57,8 @@ The workflow then automatically:
 4. Updates `CHANGELOG.md`.
 5. Bumps the version in `package.json`.
 6. Publishes to npm over OIDC, with provenance.
-7. Creates the corresponding GitHub Release.
+7. Creates the corresponding GitHub Release and attaches the npm package
+   (`problemist-<version>.tgz`) to it.
 
 ---
 
