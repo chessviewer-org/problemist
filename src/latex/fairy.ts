@@ -9,6 +9,7 @@ import { parseNamedCell } from '../fairy/cells.ts';
 import { isCompositionSymbol } from '../fairy/composition-symbols.ts';
 import type { CompositionSymbolType } from '../fairy/pieces.ts';
 import { isFairyFEN, parseFEN, positionContext } from '../position/notation.ts';
+import { withSourceStipulation } from './composition-stipulation.ts';
 import type { LatexDocumentConfig } from './document-options.ts';
 import { generateLatexDocument } from './document.ts';
 import { drawFairyBoards } from './fairy-boards.ts';
@@ -139,7 +140,7 @@ export function generatePositionLatex(
   if (config.latexPackage !== 'diagram')
     throw new Error('Fairy positions require the diagram LaTeX package.');
   const positions = config.positions.map((position) => ({
-    ...position,
+    ...withSourceStipulation(position),
     fen: [
       standardPlacement(baseCells(parseFEN(position.fen))),
       positionContext(position.fen).fenMetadata
