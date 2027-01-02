@@ -85,16 +85,19 @@ describe('remark of a fairy diagram', () => {
       };
       const printed = (fields: object) =>
         remarks({ captionStyle, positions: [{ fen: NOTED, ...fields }] });
-      const all = `\\remark{${Object.values(texts).join('; ')}; ${LEGEND}}`;
-      assert.deepEqual(printed({}), [all]);
+      const expected = (replaced = '', ...own: string[]) => {
+        const kept = Object.entries(texts).flatMap(([field, text]) =>
+          field === replaced ? [] : [text]
+        );
+        return [`\\remark{${[...own, ...kept, LEGEND].join('; ')}}`];
+      };
+      assert.deepEqual(printed({}), expected());
       assert.doesNotMatch(printed({ caption: 'Title' }).join('\n'), /Star/);
       for (const field of ['author', 'source', 'award', 'condition', 'twins'] as const) {
-        assert.deepEqual(printed({ [field]: 'Own' }), [all.replace(`${texts[field]}; `, '')]);
-        assert.deepEqual(printed({ [field]: '  ' }), [all]);
+        assert.deepEqual(printed({ [field]: 'Own' }), expected(field));
+        assert.deepEqual(printed({ [field]: '  ' }), expected());
       }
-      assert.deepEqual(printed({ remark: 'Own' }), [
-        all.replace('; Inner', '').replace('{', '{Own; ')
-      ]);
+      assert.deepEqual(printed({ remark: 'Own' }), expected('remark', 'Own'));
     });
   }
 
