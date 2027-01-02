@@ -39,7 +39,7 @@ generatePositionLatex({ latexPackage: 'diagram', positions: [{ fen: problem }] }
 | `generateBoardLatex(config)` | One orthodox position |
 | `generateLatexDocument(config)` | Up to `LATEX_MAX_POSITIONS` (100) orthodox positions |
 | `generatePositionLatex(config, remembered?)` | The same, and fairy positions when `latexPackage` is `'diagram'` |
-| `fairyDiagramPieces(fen, remembered?)` | Only the `\pieces` line of a fairy position |
+| `fairyDiagramPieces(fen, remembered?)` | Only the piece commands of a fairy position |
 | `escapeLatex(text)` | Text that is safe to place in a LaTeX file |
 | `pieceCounts(fen)` | The number of white and black pieces |
 
