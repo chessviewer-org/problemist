@@ -3,6 +3,24 @@
 All notable changes to `problemist` are documented here.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versioning follows [Semantic Versioning](https://semver.org/).
 
+## [0.2.1](https://github.com/chessviewer-org/problemist/compare/v0.2.0...v0.2.1) (2027-01-02)
+
+### Bug Fixes
+
+* **image:** read the size of a JPEG with fill bytes ([#70](https://github.com/chessviewer-org/problemist/issues/70)) ([b2f3187](https://github.com/chessviewer-org/problemist/commit/b2f318732e0db755404a2b1c0453a15b434e7554))
+* **latex:** count fairy pieces drawn as field text ([#66](https://github.com/chessviewer-org/problemist/issues/66)) ([6cc0c10](https://github.com/chessviewer-org/problemist/commit/6cc0c1011675d7ea4928af9a159d572b15938e89))
+* **latex:** print the caption with the diagram package ([#68](https://github.com/chessviewer-org/problemist/issues/68)) ([1e27d43](https://github.com/chessviewer-org/problemist/commit/1e27d430685547dd335bb144f30c2f286037b7bc))
+* **latex:** take an empty stipulation from the Popeye problem ([#69](https://github.com/chessviewer-org/problemist/issues/69)) ([ae176da](https://github.com/chessviewer-org/problemist/commit/ae176da78df0ad1d2c607e7a15e48e129e8ebeb3))
+* **latex:** write one remark for a fairy diagram ([#67](https://github.com/chessviewer-org/problemist/issues/67)) ([028d727](https://github.com/chessviewer-org/problemist/commit/028d72712a21d2d17772fa98e79789b5f52d52fd))
+
+### Documentation
+
+* rewrite the README and add task guides for package users ([#65](https://github.com/chessviewer-org/problemist/issues/65)) ([5f2f9d5](https://github.com/chessviewer-org/problemist/commit/5f2f9d581c21b644aed9eb8a95361d31d573de31))
+
+### Tests
+
+* check every LaTeX field, random positions and the solver output ([#71](https://github.com/chessviewer-org/problemist/issues/71)) ([c173ab5](https://github.com/chessviewer-org/problemist/commit/c173ab58e8a170ae5159e5e02ba7b1bcdb405e14))
+
 ## [0.2.0](https://github.com/chessviewer-org/problemist/compare/v0.1.1...v0.2.0) (2026-12-28)
 
 `problemist` now ships as plain ES modules. Move generation and PGN replay are about nine times faster, and a bundler keeps only what you import. All changes are in [#63](https://github.com/chessviewer-org/problemist/pull/63).
