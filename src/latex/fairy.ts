@@ -8,16 +8,11 @@ import {
 import { parseNamedCell } from '../fairy/cells.ts';
 import { isCompositionSymbol } from '../fairy/composition-symbols.ts';
 import type { CompositionSymbolType } from '../fairy/pieces.ts';
-import {
-  compositionPieces,
-  compositionSummary
-} from '../popeye/problem/caption.ts';
 import { isFairyFEN, parseFEN, positionContext } from '../position/notation.ts';
 import type { LatexDocumentConfig } from './document-options.ts';
 import { generateLatexDocument } from './document.ts';
-import type { LatexPosition } from './position.ts';
+import { drawFairyBoards } from './fairy-boards.ts';
 import { standInBoard } from './stand-ins.ts';
-import { escapeLatex } from './text.ts';
 
 const DIAGRAM_TYPES = {
   K: 'K',
@@ -120,20 +115,6 @@ export function fairyDiagramPieces(
   return commands.join('\n');
 }
 
-function fairyRemark(position: LatexPosition): string[] {
-  const summary = compositionSummary(position.fen);
-  return [
-    position.remark ?? '',
-    ...(summary?.credits ?? []),
-    ...(position.condition ? [] : (summary?.conditions ?? [])),
-    ...(position.twins ? [] : (summary?.twins ?? [])),
-    ...(summary?.remarks ?? []),
-    ...compositionPieces(position.fen).map(
-      ({ label, squares }) => `${label}: ${squares.join('; ')}`
-    )
-  ].filter(Boolean);
-}
-
 function safeTextBreaks(source: string): string {
   return source.replaceAll(
     /\\\\(?=[ \t]+\[)/g,
@@ -175,18 +156,9 @@ export function generatePositionLatex(
       `$1\n${setup}`
     );
   }
-  let index = 0;
   return safeTextBreaks(
-    template.replaceAll(/\\fen\[[^\]]*\]\{[^}]*\}/g, (command) => {
-      const original = config.positions[index++];
-      return original && isFairyFEN(original.fen)
-        ? [
-            fairyDiagramPieces(original.fen, remembered),
-            ...(fairyRemark(original).length > 0
-              ? [`\\remark{${escapeLatex(fairyRemark(original).join('; '))}}`]
-              : [])
-          ].join('\n')
-        : command;
-    })
+    drawFairyBoards(template, config, (fen) =>
+      fairyDiagramPieces(fen, remembered)
+    )
   );
 }
