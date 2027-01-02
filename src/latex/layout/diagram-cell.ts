@@ -39,7 +39,7 @@ function diagramFields(item: PreparedPosition): DiagramFields {
         source: item.source,
         award: item.award,
         stipulation: item.stipulation,
-        remark: item.remark,
+        remark: joined([item.caption, item.remark], ' --- '),
         dedication: item.dedication,
         version: item.version,
         after: item.after,

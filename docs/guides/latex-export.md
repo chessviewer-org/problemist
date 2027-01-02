@@ -167,8 +167,9 @@ drops its own stipulation and count line. With `diagram`, `captionLeft` takes
 the stipulation's place and `captionRight` the piece count's; `captionTop` is
 centred over the diagram and `captionCenter` under the package's own lines.
 
-The `diagram` package keeps its own layout: `game` writes the players, event
-and date into `\source` and the caption into `\remark`; `plain` keeps only the
+The `diagram` package keeps its own layout and prints the caption before the
+remark in `\remark`. `game` writes the players, event and date into `\source`
+and leaves out the stipulation and composer fields; `plain` keeps only the
 stipulation, condition and twins.
 
 ## Safety
