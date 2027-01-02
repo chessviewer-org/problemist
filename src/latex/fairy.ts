@@ -8,16 +8,11 @@ import {
 import { parseNamedCell } from '../fairy/cells.ts';
 import { isCompositionSymbol } from '../fairy/composition-symbols.ts';
 import type { CompositionSymbolType } from '../fairy/pieces.ts';
-import {
-  compositionPieces,
-  compositionSummary
-} from '../popeye/problem/caption.ts';
 import { isFairyFEN, parseFEN, positionContext } from '../position/notation.ts';
 import type { LatexDocumentConfig } from './document-options.ts';
 import { generateLatexDocument } from './document.ts';
-import type { LatexPosition } from './position.ts';
+import { fairyRemark } from './fairy-remark.ts';
 import { standInBoard } from './stand-ins.ts';
-import { escapeLatex } from './text.ts';
 
 const DIAGRAM_TYPES = {
   K: 'K',
@@ -29,6 +24,9 @@ const DIAGRAM_TYPES = {
 } as const;
 
 const DIAGRAM_TURNS = { 0: '', 90: 'R', 180: 'U', 270: 'L' } as const;
+
+const DIAGRAM_BOARD =
+  /(?:\\remark\{([^\n]*)\}\n)?(\\stipulation\{[^\n]*\}\n)?\\fen\[[^\]]*\]\{[^}]*\}/g;
 
 const MARKER_POINTS: Record<
   Exclude<CompositionSymbolType, 'C' | 'D'>,
@@ -120,20 +118,6 @@ export function fairyDiagramPieces(
   return commands.join('\n');
 }
 
-function fairyRemark(position: LatexPosition): string[] {
-  const summary = compositionSummary(position.fen);
-  return [
-    position.remark ?? '',
-    ...(summary?.credits ?? []),
-    ...(position.condition ? [] : (summary?.conditions ?? [])),
-    ...(position.twins ? [] : (summary?.twins ?? [])),
-    ...(summary?.remarks ?? []),
-    ...compositionPieces(position.fen).map(
-      ({ label, squares }) => `${label}: ${squares.join('; ')}`
-    )
-  ].filter(Boolean);
-}
-
 function safeTextBreaks(source: string): string {
   return source.replaceAll(
     /\\\\(?=[ \t]+\[)/g,
@@ -177,16 +161,16 @@ export function generatePositionLatex(
   }
   let index = 0;
   return safeTextBreaks(
-    template.replaceAll(/\\fen\[[^\]]*\]\{[^}]*\}/g, (command) => {
-      const original = config.positions[index++];
-      return original && isFairyFEN(original.fen)
-        ? [
-            fairyDiagramPieces(original.fen, remembered),
-            ...(fairyRemark(original).length > 0
-              ? [`\\remark{${escapeLatex(fairyRemark(original).join('; '))}}`]
-              : [])
-          ].join('\n')
-        : command;
-    })
+    template.replaceAll(
+      DIAGRAM_BOARD,
+      (command, printed: string = '', stipulation: string = '') => {
+        const original = config.positions[index++];
+        if (!original || !isFairyFEN(original.fen)) return command;
+        const style = original.captionStyle ?? config.captionStyle;
+        const remark = fairyRemark(original, printed, style);
+        const pieces = fairyDiagramPieces(original.fen, remembered);
+        return `${stipulation}${pieces}${remark && `\n\\remark{${remark}}`}`;
+      }
+    )
   );
 }
