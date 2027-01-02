@@ -27,6 +27,10 @@ function readJpeg(bytes: Uint8Array): ImageDimensions | null {
     }
     const marker = bytes[pos + 1];
     if (marker === undefined) break;
+    if (marker === 0xff) {
+      pos++;
+      continue;
+    }
     const isSOF =
       (marker >= 0xc0 && marker <= 0xc3) ||
       (marker >= 0xc5 && marker <= 0xc7) ||
