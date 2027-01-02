@@ -97,7 +97,8 @@ options throw instead of being silently replaced.
 `fen` is required. `flipped`, `caption`, `author`, `source`, `award`,
 `stipulation`, `remark`, `dedication`, `version`, `after`, `condition`,
 `twins`, `solution`, `white`, `black`, `event`, `date` and `captionStyle` are
-optional; empty fields are left out of the markup.
+optional; empty fields are left out of the markup. `generatePositionLatex`
+takes an empty `stipulation` from the Popeye problem in `fen`.
 
 The composer fields follow `chess-problem-diagrams`: `after` and `version` are
 printed under the author, `dedication` directly above the board, and
