@@ -11,7 +11,7 @@ import type { CompositionSymbolType } from '../fairy/pieces.ts';
 import { isFairyFEN, parseFEN, positionContext } from '../position/notation.ts';
 import type { LatexDocumentConfig } from './document-options.ts';
 import { generateLatexDocument } from './document.ts';
-import { fairyRemark } from './fairy-remark.ts';
+import { drawFairyBoards } from './fairy-boards.ts';
 import { standInBoard } from './stand-ins.ts';
 
 const DIAGRAM_TYPES = {
@@ -24,9 +24,6 @@ const DIAGRAM_TYPES = {
 } as const;
 
 const DIAGRAM_TURNS = { 0: '', 90: 'R', 180: 'U', 270: 'L' } as const;
-
-const DIAGRAM_BOARD =
-  /(?:\\remark\{([^\n]*)\}\n)?(\\stipulation\{[^\n]*\}\n)?\\fen\[[^\]]*\]\{[^}]*\}/g;
 
 const MARKER_POINTS: Record<
   Exclude<CompositionSymbolType, 'C' | 'D'>,
@@ -159,18 +156,9 @@ export function generatePositionLatex(
       `$1\n${setup}`
     );
   }
-  let index = 0;
   return safeTextBreaks(
-    template.replaceAll(
-      DIAGRAM_BOARD,
-      (command, printed: string = '', stipulation: string = '') => {
-        const original = config.positions[index++];
-        if (!original || !isFairyFEN(original.fen)) return command;
-        const style = original.captionStyle ?? config.captionStyle;
-        const remark = fairyRemark(original, printed, style);
-        const pieces = fairyDiagramPieces(original.fen, remembered);
-        return `${stipulation}${pieces}${remark && `\n\\remark{${remark}}`}`;
-      }
+    drawFairyBoards(template, config, (fen) =>
+      fairyDiagramPieces(fen, remembered)
     )
   );
 }

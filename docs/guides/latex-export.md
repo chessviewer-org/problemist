@@ -171,6 +171,12 @@ The `diagram` package keeps its own layout: `game` writes the players, event
 and date into `\source` and the caption into `\remark`; `plain` keeps only the
 stipulation, condition and twins.
 
+A fairy diagram ends with one `\remark`: the remark of the style, the texts of
+the Popeye problem and the names of the fairy pieces. The style also decides
+which Popeye texts are printed: `plain` takes only the condition and twins, and
+`game` only the title and remark. A field you fill replaces the Popeye text it
+stands for.
+
 ## Safety
 
 The FEN is normalized, fully validated and matched against

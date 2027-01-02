@@ -8,7 +8,17 @@ import { ENDGAME_FEN, lines } from './support.ts';
 const problem = (...commands: string[]) =>
   ['BeginProblem', ...commands, 'Pieces White Ke1 Ge4', 'Pieces Black Ke8', 'EndProblem'].join('\n');
 
-const NOTED = problem('Author A. Composer', 'Condition Circe', 'Remark Inner', 'Twin move e1 e2');
+const NOTED = problem(
+  'Author A. Composer',
+  'Title Star',
+  'Origin Magazine',
+  'Award 1st Prize',
+  'Condition Circe',
+  'Remark Inner',
+  'Twin move e1 e2'
+);
+
+const LEGEND = 'Grasshopper (G): e4';
 
 const remarks = (config: Omit<LatexDocumentConfig, 'latexPackage'>) =>
   lines(generatePositionLatex({ latexPackage: 'diagram', ...config })).filter((line) =>
@@ -37,9 +47,9 @@ describe('remark of a fairy diagram', () => {
     assert.deepEqual(remarks({ positions: [{ ...position, captionStyle: 'game' }] }), expected);
   });
 
-  test('hides the notes in the plain style and keeps the legend', () => {
+  test('keeps only the condition, twins and legend in the plain style', () => {
     const position = { fen: NOTED, caption: 'Title', remark: 'Note' };
-    const expected = ['\\remark{A. Composer; Circe; Twin: move e1 e2; Grasshopper (G): e4}'];
+    const expected = [`\\remark{Circe; Twin: move e1 e2; ${LEGEND}}`];
     assert.deepEqual(remarks({ captionStyle: 'plain', positions: [position] }), expected);
     assert.deepEqual(remarks({ positions: [{ ...position, captionStyle: 'plain' }] }), expected);
   });
@@ -48,15 +58,50 @@ describe('remark of a fairy diagram', () => {
     const position = { fen: NOTED, remark: 'Note' };
     assert.deepEqual(
       remarks({ captionStyle: 'plain', positions: [{ ...position, captionStyle: 'classic' }] }),
-      ['\\remark{Note; A. Composer; Circe; Twin: move e1 e2; Inner; Grasshopper (G): e4}']
+      [`\\remark{Note; A. Composer; Star; Magazine; 1st Prize; Circe; Twin: move e1 e2; ${LEGEND}}`]
     );
   });
 
-  test('leaves out the condition and twins that have their own fields', () => {
-    assert.deepEqual(
-      remarks({ positions: [{ fen: NOTED, condition: 'Circe', twins: 'b) Ke2' }] }),
-      ['\\remark{A. Composer; Inner; Grasshopper (G): e4}']
-    );
+  test('prints the title and notes of the source in the game style', () => {
+    const game = (fields: object) =>
+      remarks({ captionStyle: 'game', positions: [{ fen: NOTED, ...fields }] });
+    assert.deepEqual(game({}), [`\\remark{Star; Inner; ${LEGEND}}`]);
+    assert.deepEqual(game({ caption: 'Title' }), [`\\remark{Title; Inner; ${LEGEND}}`]);
+    assert.deepEqual(game({ caption: 'Title', remark: 'Note' }), [
+      `\\remark{Title --- Note; ${LEGEND}}`
+    ]);
+  });
+
+  for (const captionStyle of ['classic', 'problem', 'study'] as const) {
+    test(`a filled field replaces the text of the source in the ${captionStyle} style`, () => {
+      const texts = {
+        author: 'A. Composer',
+        caption: 'Star',
+        source: 'Magazine',
+        award: '1st Prize',
+        condition: 'Circe',
+        twins: 'Twin: move e1 e2',
+        remark: 'Inner'
+      };
+      const printed = (fields: object) =>
+        remarks({ captionStyle, positions: [{ fen: NOTED, ...fields }] });
+      const all = `\\remark{${Object.values(texts).join('; ')}; ${LEGEND}}`;
+      assert.deepEqual(printed({}), [all]);
+      assert.doesNotMatch(printed({ caption: 'Title' }).join('\n'), /Star/);
+      for (const field of ['author', 'source', 'award', 'condition', 'twins'] as const) {
+        assert.deepEqual(printed({ [field]: 'Own' }), [all.replace(`${texts[field]}; `, '')]);
+        assert.deepEqual(printed({ [field]: '  ' }), [all]);
+      }
+      assert.deepEqual(printed({ remark: 'Own' }), [
+        all.replace('; Inner', '').replace('{', '{Own; ')
+      ]);
+    });
+  }
+
+  test('skips the empty lines of the source', () => {
+    assert.deepEqual(remarks({ positions: [{ fen: problem('Author', 'Title Star', 'Remark') }] }), [
+      `\\remark{Star; ${LEGEND}}`
+    ]);
   });
 
   test('is left out when there is nothing to print', () => {
