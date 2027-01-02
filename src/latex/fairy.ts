@@ -23,6 +23,8 @@ const DIAGRAM_TYPES = {
   P: 'B'
 } as const;
 
+const COLOR_NAMES = { w: 'white', b: 'black', n: 'neutral' } as const;
+
 const DIAGRAM_TURNS = { 0: '', 90: 'R', 180: 'U', 270: 'L' } as const;
 
 const MARKER_POINTS: Record<
@@ -77,6 +79,7 @@ export function fairyDiagramPieces(
   const entries: string[] = [];
   const fields: string[] = [];
   const counts = { w: 0, b: 0, n: 0 };
+  const uncounted = { w: 0, b: 0, n: 0 };
   standInBoard(parseFEN(fen), remembered).forEach((rank, row) =>
     rank.forEach((cell, col) => {
       if (!cell) return;
@@ -87,16 +90,16 @@ export function fairyDiagramPieces(
       };
       const named = parseNamedCell(cell);
       if (!isCompositionSymbol(code.type) || named) counts[code.color]++;
+      const drawField = (drawing: string) => {
+        if (named) uncounted[code.color]++;
+        fields.push(`{${drawing}}${indicesToSquare(row, col)}`);
+      };
       if (isCompositionSymbol(code.type)) {
-        fields.push(
-          `{${diagramMarker({ ...code, type: code.type })}}${indicesToSquare(row, col)}`
-        );
+        drawField(diagramMarker({ ...code, type: code.type }));
         return;
       }
       if (named && !named.definition.glyph) {
-        fields.push(
-          `{${named.color}${named.walk}}${indicesToSquare(row, col)}`
-        );
+        drawField(`${named.color}${named.walk}`);
         return;
       }
       const color = code.color === 'b' ? 's' : code.color;
@@ -105,7 +108,12 @@ export function fairyDiagramPieces(
       );
     })
   );
-  const commands = [];
+  const commands = (['w', 'b', 'n'] as const)
+    .filter((color) => uncounted[color] > 0)
+    .map(
+      (color) =>
+        `\\addtocounter{cpd@${COLOR_NAMES[color]}Pieces}{${uncounted[color]}}%`
+    );
   // diagram.sty expects a piece token whenever \pieces is present.
   if (entries.length > 0)
     commands.push(
