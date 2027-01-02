@@ -59,7 +59,7 @@ export function innerLabels(
       label(
         boardX + col * squareSize + pad,
         boardY + size - pad,
-        (7 + col) % 2 !== 0,
+        col % 2 !== 0,
         'start',
         file
       )
@@ -68,7 +68,7 @@ export function innerLabels(
       label(
         boardX + squareSize - pad,
         boardY + row * squareSize + pad + fontSize * 0.7,
-        row % 2 !== 0,
+        row % 2 === 0,
         'end',
         rank
       )
